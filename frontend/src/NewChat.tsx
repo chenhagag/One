@@ -2645,7 +2645,16 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
               {/* Admin message — shown above all recommendations */}
               {screen === "home" && recommendations.admin_message && (
                 <div style={{ padding: "0 24px 12px", maxWidth: 500, margin: "0 auto" }}>
-                  <div style={{ background: "#fff", borderRadius: 14, padding: "16px 20px", boxShadow: "0 1px 4px rgba(0,0,0,0.06)", border: "1px solid #e5e7eb" }}>
+                  <div style={{ background: "#fff", borderRadius: 14, padding: "16px 20px", boxShadow: "0 1px 4px rgba(0,0,0,0.06)", border: "1px solid #e5e7eb", position: "relative" }}>
+                    {/* X dismiss button */}
+                    <button
+                      onClick={() => {
+                        apiFetch(`/users/${user.id}/dismiss-admin-message`, { method: "POST" })
+                          .then(() => setRecommendations(prev => ({ ...prev, admin_message: null, admin_message_type: null })));
+                      }}
+                      style={{ position: "absolute", top: 8, left: 8, background: "none", border: "none", cursor: "pointer", fontSize: 18, color: "#9ca3af", padding: "2px 6px", lineHeight: 1 }}
+                      aria-label="סגור"
+                    >×</button>
                     <p style={{ fontSize: 14, color: "#1a1a2e", lineHeight: 1.7, margin: 0, fontWeight: 500, whiteSpace: "pre-wrap" }}>
                       {recommendations.admin_message}
                     </p>

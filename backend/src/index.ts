@@ -6498,6 +6498,7 @@ app.get("/new-chat/status/:user_id", requireUserAuth, async (req, res) => {
       devices_seen: any[] | null;
       stalled_notification_dismissed: boolean | null;
       survey3_banner_dismissed: boolean | null;
+      admin_message_match_id: number | null;
     }>(
       `SELECT age, city, height, looking_for_gender,
               desired_age_min, desired_age_max, desired_height_min, desired_height_max,
@@ -6510,7 +6511,8 @@ app.get("/new-chat/status/:user_id", requireUserAuth, async (req, res) => {
               COALESCE(push_notifications, FALSE) as push_notifications,
               devices_seen,
               COALESCE(stalled_notification_dismissed, FALSE) as stalled_notification_dismissed,
-              COALESCE(survey3_banner_dismissed, FALSE) as survey3_banner_dismissed
+              COALESCE(survey3_banner_dismissed, FALSE) as survey3_banner_dismissed,
+              admin_message_match_id
        FROM users WHERE id = $1`, [userId]
     );
     const isWWUser2 = profileRow?.gender === "woman" && profileRow?.looking_for_gender && profileRow?.looking_for_gender !== "man";
@@ -6544,7 +6546,19 @@ app.get("/new-chat/status/:user_id", requireUserAuth, async (req, res) => {
 
     // Auto system messages (fallback when no manual admin_message)
     // Skip manual message if user dismissed it
-    let displayMessage = (profileRow?.admin_message && !profileRow?.admin_message_dismissed) ? profileRow.admin_message : null;
+    // Also skip if message is linked to a match that is no longer active
+    let adminMessageStale = false;
+    if (profileRow?.admin_message && !profileRow?.admin_message_dismissed && profileRow?.admin_message_match_id) {
+      const linkedMatch = await pgQueryOne<{ status: string }>(
+        "SELECT status FROM matches WHERE id = $1", [profileRow.admin_message_match_id]
+      );
+      if (!linkedMatch || !["in_match", "waiting_for_response", "waiting_first_rating", "waiting_second_rating"].includes(linkedMatch.status)) {
+        adminMessageStale = true;
+        // Auto-dismiss stale message so it doesn't keep checking
+        pgQueryAll("UPDATE users SET admin_message_dismissed = TRUE WHERE id = $1", [userId]).catch(() => {});
+      }
+    }
+    let displayMessage = (profileRow?.admin_message && !profileRow?.admin_message_dismissed && !adminMessageStale) ? profileRow.admin_message : null;
     if (!displayMessage) {
       const isCouple = profileRow?.test_user_type === "Couple Tester";
       const noEmail = profileRow?.email_updates === false;
