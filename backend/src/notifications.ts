@@ -233,6 +233,10 @@ async function sendPush(
       android: {
         priority: "high",
       },
+      // iOS (delivered by FCM through APNs): play the default sound like Android does
+      apns: {
+        payload: { aps: { sound: "default" } },
+      },
     });
 
     // Handle per-token results

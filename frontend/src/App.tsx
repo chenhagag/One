@@ -19,6 +19,7 @@ import SurveyPage3 from "./SurveyPage3";
 import { supabase } from "./lib/supabase";
 import { saveSupabaseTokens, clearSupabaseTokens, initErrorReporting } from "./lib/api";
 import { isNativeApp, getApiBaseUrl, getPlatform } from "./lib/platform";
+import { Browser } from "@capacitor/browser";
 import { trackPage } from "./lib/trackPage";
 import { initPushNotifications, syncPushPermission, unregisterPush } from "./lib/pushNotifications";
 import { App as CapApp } from "@capacitor/app";
@@ -524,6 +525,8 @@ export default function App() {
       if (url.includes("/auth/callback")) {
         const urlObj = new URL(url);
         const code = urlObj.searchParams.get("code");
+        // iOS: SFSafariViewController stays on top of the app until closed explicitly
+        if (getPlatform() === "ios") Browser.close().catch(() => {});
         if (code) {
           // Store code in state and switch to auth_callback WITHOUT reloading
           setDeepLinkCode(code);

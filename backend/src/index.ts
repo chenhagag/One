@@ -205,6 +205,10 @@ app.use(express.static(frontendDist, {
     if (filePath.endsWith(".html")) {
       res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
     }
+    // iOS universal links: Apple expects the extensionless AASA file as JSON
+    if (filePath.endsWith("apple-app-site-association")) {
+      res.setHeader("Content-Type", "application/json");
+    }
   },
 }));
 
