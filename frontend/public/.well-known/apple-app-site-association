@@ -3,12 +3,12 @@
     "apps": [],
     "details": [
       {
-        "appIDs": ["TEAM_ID.io.joinone.app"],
+        "appIDs": ["H3652VHKL4.io.joinone.app"],
         "paths": ["*"]
       }
     ]
   },
   "webcredentials": {
-    "apps": ["TEAM_ID.io.joinone.app"]
+    "apps": ["H3652VHKL4.io.joinone.app"]
   }
 }
