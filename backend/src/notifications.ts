@@ -483,7 +483,7 @@ async function getUserInfo(userId: number): Promise<{ first_name: string; gender
 }
 
 function gn(gender: string | null, m: string, f: string): string {
-  return gender === "woman" ? f : m;
+  return gender === "man" ? m : f;
 }
 
 // ── Trigger: Match card sent ─────────────────────────────────────

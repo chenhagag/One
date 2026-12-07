@@ -228,8 +228,8 @@ app.get("/unsubscribe", async (req, res) => {
       "SELECT first_name, gender, email_updates, COALESCE(email_marketing, FALSE) as email_marketing FROM users WHERE id = $1", [userId]
     );
     const name = user?.first_name || "";
-    const isFemale = user?.gender === "woman";
-    const g = (m: string, f: string) => isFemale ? f : m;
+    const isMale = user?.gender === "man";
+    const g = (m: string, f: string) => isMale ? m : f;
     res.send(`<html dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>One — העדפות מיילים</title>
 <style>
   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; text-align: center; padding: 40px 16px; background: #fafafa; color: #1a1a2e; margin: 0; }
@@ -4332,8 +4332,8 @@ app.post("/admin/send-pool-emails", async (req, res) => {
 
   let sent = 0;
   for (const u of poolUsers) {
-    const isFemale = u.gender === "woman";
-    const gn = (m: string, f: string) => isFemale ? f : m;
+    const isMale = u.gender === "man";
+    const gn = (m: string, f: string) => isMale ? m : f;
     try {
       await resend.emails.send({
         from: "One <noreply@joinone.io>",
@@ -4640,8 +4640,8 @@ app.post("/admin/users/:id/photo-reminder", requireAdmin, async (req, res) => {
   try {
     const user = await pgQueryOne<any>("SELECT id, first_name, gender, email FROM users WHERE id = $1", [userId]);
     if (!user) return res.status(404).json({ error: "User not found" });
-    const isFemale = user.gender === "woman";
-    const g = (m: string, f: string) => isFemale ? f : m;
+    const isMale = user.gender === "man";
+    const g = (m: string, f: string) => isMale ? m : f;
 
     let title: string, pushBody: string, emailSubject: string, emailBody: string;
 
@@ -5896,8 +5896,8 @@ app.post("/users/:id/nudge-response", requireUserAuth, async (req, res) => {
           "SELECT first_name, gender, whatsapp_phone, agent_context FROM users WHERE id = $1", [userId]
         );
         const partnerName = partner?.first_name || "הצד השני";
-        const isFemale = userRow?.gender === "woman";
-        const gn = (m: string, f: string) => isFemale ? f : m;
+        const isMale = userRow?.gender === "man";
+        const gn = (m: string, f: string) => isMale ? m : f;
         const hasWhatsapp = !!userRow?.whatsapp_phone;
 
         const contextLines: string[] = [];
@@ -6568,9 +6568,9 @@ app.get("/new-chat/status/:user_id", requireUserAuth, async (req, res) => {
       const noEmail = profileRow?.email_updates === false;
 
       if (isCouple && chatCount >= 1) {
-        const isFemale = userGender === "woman";
+        const isMale = userGender === "man";
         const isWW = isWWUser2;
-        const partnerWord = isWW ? "בת הזוג" : (isFemale ? "בן הזוג" : "בת הזוג");
+        const partnerWord = isWW ? "בת הזוג" : (isMale ? "בן הזוג" : "בת הזוג");
         const partnerName = profileRow?.partner_name;
 
         // Auto-detect partner in system by email match
@@ -6594,8 +6594,8 @@ app.get("/new-chat/status/:user_id", requireUserAuth, async (req, res) => {
         if (partnerName && partnerInSystem) {
           msg += `\n\n${partnerWord} שלך, ${partnerName}, ${isWW ? "נמצאת" : "נמצא/ת"} במערכת — בקרוב נוכל לתת ${isWW ? "לכן" : "לכם"} תובנות על הזוגיות ${isWW ? "שלכן" : "שלכם"}.`;
         } else if (!partnerInSystem) {
-          msg += `\n\nעל מנת שנוכל לתת ${isWW ? "לכן" : "לכם"} תובנות על הזוגיות ${isWW ? "שלכן" : "שלכם"} — ${partnerWord} ${isWW ? "צריכה" : isFemale ? "צריך" : "צריכה"} להיכנס למערכת גם כן. בינתיים ${isFemale ? "את יכולה" : "אתה יכול"} לבדוק את התובנות האישיות.`;
-          msg += `\n\nאם ${partnerWord} כבר במערכת — ${isFemale ? "סמני" : "סמן"} את זה במסך ״הפרטים שלי״.`;
+          msg += `\n\nעל מנת שנוכל לתת ${isWW ? "לכן" : "לכם"} תובנות על הזוגיות ${isWW ? "שלכן" : "שלכם"} — ${partnerWord} ${isWW ? "צריכה" : isMale ? "צריך" : "צריכה"} להיכנס למערכת גם כן. בינתיים ${isMale ? "אתה יכול" : "את יכולה"} לבדוק את התובנות האישיות.`;
+          msg += `\n\nאם ${partnerWord} כבר במערכת — ${isMale ? "סמן" : "סמני"} את זה במסך ״הפרטים שלי״.`;
         }
         if (!chatClosed) {
           msg += "\n\nכדי לדייק את התובנות מומלץ להמשיך בשיחה עם המערכת.";

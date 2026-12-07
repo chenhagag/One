@@ -22,7 +22,43 @@
 
 ---
 
-## Latest Session: 2026-11-05/09 (Admin UX + Chat Safety + Matching Fix + Code Cleanup)
+## Latest Session: 2026-12-01/07 (iOS Sync + Gender Default Bug Fix)
+
+### ✅ סנכרון iOS מה-Mac
+- Claude על ה-Mac בנה את גרסת iOS עם Capacitor — עובד חלקית על סימולטור
+- Commit נמשך ל-staging: `iOS app: Capacitor iOS platform, Sign in with Apple, native OAuth return, FCM push`
+- 30 קבצים, 952 שורות — כולל Xcode project, Sign in with Apple, push, OAuth callback
+- סיוע בהגדרות Apple Developer: Web Authentication Configuration (Supabase callback URL)
+
+### ✅ באג קריטי — gender default זכרי במיילים
+**בעיה**: 3 משתמשות (shany.m.t, rama.livni89, sachs.sam) קיבלו מיילים בניסוח זכרי ("כנס" במקום "כנסי").
+**שורש**: כל פונקציות `gn()` בקוד היו `gender === "woman" ? f : m` — כש-gender=null (לא השלימו ProfileSetup) נפל ל-default זכרי.
+
+**תיקון**: שינוי כל ה-defaults ל-נקבה (`gender === "man" ? m : f`) ב-10 קבצים, 50+ מקומות:
+- `pipeline/photoNudges.ts`, `userNudges.ts`, `ratingNudges.ts`, `messageNudges.ts`
+- `pipeline/welcomeEmail.ts`, `generateInsights.ts`
+- `notifications.ts`, `index.ts` (6 מקומות)
+
+### ✅ באג — photo nudge נשלח למשתמשות ללא פרופיל
+**בעיה**: user 408 קיבלה "רק תמונה ואת במאגר" למרות שלא השלימה כלום (לא ProfileSetup, לא consent).
+**תיקון**: הוספת `profile_complete = TRUE AND consent_accepted = TRUE` ל-query ב-`photoNudges.ts`.
+
+### ✅ תיקון ידני — 3 משתמשות
+עדכון DB: `gender = 'woman'`, `looking_for_gender = 'woman'` ל-users 325, 366, 408.
+
+### ⏳ טרם הועלה לסטייג'ינג
+כל התיקונים מקומיים, ממתינים ל-commit/push.
+
+---
+
+## Session: 2026-11-05/21 (Admin UX + Chat Safety + Matching Fix + Frozen Notifications)
+
+### ⏳ ממתין לבדיקה ב-staging (3 commits עוד לא בפרודקשן)
+1. **סינון זהות מינית** — אמיר אביטל וכדומה כבר לא נחסמים. לוודא שההתאמות שלו מופיעות ב-candidate matches
+2. **כפתור "מיוחדים" ב-Users** — לוודא שמציג את הרשימה הנכונה (identity/toxic/troll/photo flags)
+3. **חסימת התראות למוקפאים** — להקפיא משתמשת טסט ולוודא שלא מקבלת push/email. לבדוק טקסט בהגדרות (השהיית חיפוש) ובמודאל מחיקה (אפשרות הקפאה)
+
+---
 
 ### ✅ שיפור פרומפט צ'אט — מניעת חשיפת דחיית תמונה
 - שכתוב סעיף "התאמה שלא יצאה לפועל" ב-context-system-info.txt

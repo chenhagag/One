@@ -54,7 +54,7 @@ interface NudgeResult {
 // ── Gender helper ────────────────────────────────────────────────
 
 function gn(gender: string | null, m: string, f: string): string {
-  return gender === "woman" ? f : m;
+  return gender === "man" ? m : f;
 }
 
 // ── Check how many nudges of this type were already sent ─────────

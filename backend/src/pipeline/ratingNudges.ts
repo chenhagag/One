@@ -47,7 +47,7 @@ interface RatingNudgeResult {
 // ── Helpers ──────────────────────────────────────────────────────
 
 function gn(gender: string | null, m: string, f: string): string {
-  return gender === "woman" ? f : m;
+  return gender === "man" ? m : f;
 }
 
 function daysSince(date: Date): number {

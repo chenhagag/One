@@ -64,7 +64,7 @@ interface MessageNudgeResult {
 // ── Gender helper ────────────────────────────────────────────────
 
 function gn(gender: string | null, m: string, f: string): string {
-  return gender === "woman" ? f : m;
+  return gender === "man" ? m : f;
 }
 
 // ── Day-diff helper ─────────────────────────────────────────────
