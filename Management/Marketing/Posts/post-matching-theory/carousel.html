@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Cormorant+Garamond:wght@400;500;600&family=JetBrains+Mono:wght@300;400&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#666;font-family:'Heebo',sans-serif;display:flex;flex-direction:column;align-items:center;padding:40px 0}
+
+.frame{
+  width:1080px;height:1080px;
+  overflow:hidden;
+  position:relative;
+  display:flex;flex-direction:column;
+  direction:rtl;
+  margin-bottom:30px;
+  flex-shrink:0;
+}
+
+/* backgrounds */
+.bg-cream{background:#FAFAFE}
+.bg-lavender{background:#F0EFF8}
+.bg-soft{background:#E9E8F4}
+.bg-dark{background:#0E0A4D}
+
+/* grain */
+.grain{position:absolute;inset:0;opacity:0.8;mix-blend-mode:multiply;pointer-events:none;z-index:1;background-size:510px 510px}
+.bg-dark .grain{mix-blend-mode:screen;opacity:0.4}
+
+/* orb */
+.orb{position:absolute;pointer-events:none;z-index:1;width:340px;height:340px;object-fit:cover;object-position:bottom left;opacity:0.7;border-radius:50%;transform:rotate(3deg);top:-140px;right:-128px}
+.bg-dark .orb{opacity:0.4}
+
+/* layout zones */
+.content{position:relative;z-index:3;flex:1;display:flex;flex-direction:column;justify-content:center;padding:80px 90px}
+.footer{position:relative;z-index:3;padding:28px 90px;display:flex;align-items:center;justify-content:space-between;border-top:1.5px solid rgba(54,30,176,0.15)}
+.bg-dark .footer{border-top-color:rgba(107,95,208,0.25)}
+
+/* icon area */
+.icon-area{margin-bottom:44px}
+.icon-area svg{filter:drop-shadow(0 4px 20px rgba(21,16,139,0.08))}
+
+/* typography */
+.headline{font-family:'Cormorant Garamond',serif;font-size:72px;font-weight:500;color:#15108B;line-height:1.22;margin-bottom:28px}
+.sub{font-size:32px;font-weight:300;color:#3A3568;line-height:1.65;letter-spacing:0.2px}
+.sub strong{font-weight:500;color:#15108B}
+.anchor{height:4px;background:linear-gradient(270deg,#15108B,rgba(21,16,139,0.04));width:140px;margin-bottom:32px;border-radius:2px}
+
+/* dark overrides */
+.bg-dark .headline{color:#E8E6FF}
+.bg-dark .sub{color:#9890D8}
+.bg-dark .sub strong{color:#D4D0F5}
+.bg-dark .anchor{background:linear-gradient(270deg,#9890D8,rgba(152,144,216,0.04))}
+
+/* footer */
+.f-tag{font-family:'JetBrains Mono',monospace;font-size:22px;color:#8378D0;letter-spacing:2.8px;direction:ltr}
+.f-tag .dot{color:#15108B;margin-right:4px}
+.f-mark{font-family:'JetBrains Mono',monospace;font-size:24px;color:#361EB0;letter-spacing:7px;font-weight:400}
+.bg-dark .f-tag{color:#6B5FD0}
+.bg-dark .f-tag .dot{color:#9890D8}
+.bg-dark .f-mark{color:#9890D8}
+
+/* cover special */
+.cover-headline{font-family:'Cormorant Garamond',serif;font-size:88px;font-weight:500;color:#15108B;line-height:1.2;margin-bottom:32px}
+.cover-sub{font-size:33px;font-weight:300;color:#3A3568;line-height:1.6}
+.swipe{font-family:'JetBrains Mono',monospace;font-size:17px;color:#8378D0;letter-spacing:2px;margin-top:48px;opacity:0.6}
+
+/* cta */
+.cta-btn{display:inline-block;margin-top:36px;padding:22px 60px;border:1.5px solid rgba(152,144,216,0.5);border-radius:60px;font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:400;color:#E8E6FF;letter-spacing:3px}
+
+/* tags */
+.tag-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:28px;direction:rtl}
+.tag{display:inline-block;padding:10px 28px;border-radius:40px;font-size:22px;font-weight:400;color:#3A3568;border:1.5px solid rgba(107,95,208,0.3);background:rgba(107,95,208,0.06)}
+</style>
+</head>
+<body>
+
+<!-- ====== SLIDE 1 — COVER ====== -->
+<div class="frame bg-cream" id="s1">
+  <div class="grain"></div>
+  <img src="icon_only.png" class="orb" alt="">
+  <div class="content">
+    <div class="cover-headline" style="transform:rotate(-0.4deg)">לפי מה בעצם<br>מתאימות?</div>
+    <div class="anchor"></div>
+    <div class="cover-sub">מה באמת קורה מאחורי הקלעים<br>כש־One מחפשת לך התאמה.</div>
+    <div class="swipe"><<< מה הולך שם?</div>
+  </div>
+  <div class="footer">
+    <span class="f-tag">meet, as you are<span class="dot">.</span></span>
+    <span class="f-mark">One</span>
+  </div>
+</div>
+
+<!-- ====== SLIDE 2 — לא תמונה ובيو ====== -->
+<div class="frame bg-lavender" id="s2">
+  <div class="grain"></div>
+  <img src="icon_only.png" class="orb" alt="">
+  <div class="content">
+    <div class="icon-area">
+      <svg width="100" height="100" viewBox="0 0 100 100" fill="none">
+        <!-- crossed-out profile card -->
+        <rect x="20" y="14" width="60" height="72" rx="12" stroke="#15108B" stroke-width="3" opacity="0.2"/>
+        <rect x="20" y="14" width="60" height="72" rx="12" fill="#15108B" opacity="0.04"/>
+        <circle cx="50" cy="38" r="10" fill="#6B5FD0" opacity="0.2"/>
+        <path d="M36 58 L64 58" stroke="#6B5FD0" stroke-width="3" stroke-linecap="round" opacity="0.2"/>
+        <path d="M40 66 L60 66" stroke="#6B5FD0" stroke-width="2.5" stroke-linecap="round" opacity="0.15"/>
+        <!-- X mark -->
+        <line x1="26" y1="20" x2="74" y2="80" stroke="#15108B" stroke-width="4" opacity="0.18" stroke-linecap="round"/>
+        <line x1="74" y1="20" x2="26" y2="80" stroke="#15108B" stroke-width="4" opacity="0.18" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="headline" style="transform:rotate(0.3deg)">לא לפי תמונה<br>ומשפט מתוחכם.</div>
+    <div class="anchor"></div>
+    <div class="sub">באפליקציות רגילות — כמה תמונות,<br>כמה מילים, ובכמה שניות מחליטות.<br><br><strong>אבל מה באמת אפשר ללמוד על<br>מישהי ככה?</strong></div>
+  </div>
+  <div class="footer">
+    <span class="f-tag">meet, as you are<span class="dot">.</span></span>
+    <span class="f-mark">One</span>
+  </div>
+</div>
+
+<!-- ====== SLIDE 3 — מה כן ====== -->
+<div class="frame bg-cream" id="s3">
+  <div class="grain"></div>
+  <img src="icon_only.png" class="orb" alt="">
+  <div class="content">
+    <div class="icon-area">
+      <svg width="100" height="100" viewBox="0 0 100 100" fill="none">
+        <!-- personality map / constellation -->
+        <circle cx="50" cy="50" r="36" stroke="#15108B" stroke-width="2" opacity="0.12"/>
+        <circle cx="34" cy="34" r="7" fill="#6B5FD0" opacity="0.55"/>
+        <circle cx="62" cy="30" r="6" fill="#6B5FD0" opacity="0.4"/>
+        <circle cx="50" cy="60" r="8" fill="#6B5FD0" opacity="0.6"/>
+        <circle cx="70" cy="56" r="5" fill="#6B5FD0" opacity="0.35"/>
+        <circle cx="30" cy="58" r="4.5" fill="#6B5FD0" opacity="0.3"/>
+        <line x1="34" y1="34" x2="62" y2="30" stroke="#15108B" stroke-width="1.5" opacity="0.15"/>
+        <line x1="34" y1="34" x2="50" y2="60" stroke="#15108B" stroke-width="1.5" opacity="0.18"/>
+        <line x1="62" y1="30" x2="70" y2="56" stroke="#15108B" stroke-width="1.5" opacity="0.15"/>
+        <line x1="50" y1="60" x2="70" y2="56" stroke="#15108B" stroke-width="1.5" opacity="0.15"/>
+        <line x1="30" y1="58" x2="50" y2="60" stroke="#15108B" stroke-width="1.5" opacity="0.12"/>
+      </svg>
+    </div>
+    <div class="headline" style="transform:rotate(-0.3deg)">שיחה אמיתית<br>יוצרת מפה שלמה.</div>
+    <div class="anchor"></div>
+    <div class="sub">מתוך שיחה טבעית, One בונה לך<br>מפת אישיות של יותר מ-60 מאפיינים:</div>
+    <div class="tag-row" style="margin-top:24px">
+      <span class="tag">ערכים</span>
+      <span class="tag">סגנון תקשורת</span>
+      <span class="tag">חשיבה</span>
+      <span class="tag">עולם רגשי</span>
+      <span class="tag">סגנון חיים</span>
+      <span class="tag">דפוסים בקשר</span>
+    </div>
+  </div>
+  <div class="footer">
+    <span class="f-tag">meet, as you are<span class="dot">.</span></span>
+    <span class="f-mark">One</span>
+  </div>
+</div>
+
+<!-- ====== SLIDE 4 — הפאנץ' ====== -->
+<div class="frame bg-lavender" id="s4">
+  <div class="grain"></div>
+  <img src="icon_only.png" class="orb" alt="">
+  <div class="content">
+    <div class="headline" style="transform:rotate(0.35deg)">כל מה שקשה<br>לסכם בפרופיל.</div>
+    <div class="anchor"></div>
+    <div class="sub">מה גורם לך להרגיש חיבור.<br>מה מניע אותך.<br>מה חשוב לך באדם שלצידך.<br><br><strong>זה בדיוק מה שאנחנו בודקות<br>כשמחפשות לך התאמה.</strong></div>
+  </div>
+  <div class="footer">
+    <span class="f-tag">meet, as you are<span class="dot">.</span></span>
+    <span class="f-mark">One</span>
+  </div>
+</div>
+
+<!-- ====== SLIDE 5 — CTA ====== -->
+<div class="frame bg-dark" id="s5">
+  <div class="grain"></div>
+  <img src="icon_only.png" class="orb" alt="">
+  <div class="content">
+    <div class="headline" style="transform:rotate(-0.3deg);margin-bottom:36px">רוצה לראות מה<br>One למדה עלייך?</div>
+    <div class="anchor"></div>
+    <div class="sub">שיחה אחת. מפת אישיות שלמה.<br>ותובנות שגם את תופתעי מהן.</div>
+    <div class="cta-btn">joinone.io</div>
+  </div>
+  <div class="footer">
+    <span class="f-tag">meet, as you are<span class="dot">.</span></span>
+    <span class="f-mark">One</span>
+  </div>
+</div>
+
+<script>
+const grainSVG = `<svg xmlns='http://www.w3.org/2000/svg' width='510' height='510' viewBox='0 0 510 510'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.3' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncA type='linear' slope='0.65'/></feComponentTransfer></filter><rect width='510' height='510' filter='url(%23n)'/></svg>`;
+const grainBg = `data:image/svg+xml,${encodeURIComponent(grainSVG)}`;
+document.querySelectorAll('.grain').forEach(el => {
+  el.style.backgroundImage = `url('${grainBg}')`;
+});
+</script>
+
+</body>
+</html>
