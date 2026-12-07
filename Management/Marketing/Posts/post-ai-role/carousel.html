@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Cormorant+Garamond:wght@400;500;600&family=JetBrains+Mono:wght@300;400&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#666;font-family:'Heebo',sans-serif;display:flex;flex-direction:column;align-items:center;padding:40px 0}
+
+.frame{
+  width:1080px;height:1080px;
+  overflow:hidden;
+  position:relative;
+  display:flex;flex-direction:column;
+  direction:rtl;
+  margin-bottom:30px;
+  flex-shrink:0;
+}
+
+/* backgrounds */
+.bg-cream{background:#FAFAFE}
+.bg-lavender{background:#F0EFF8}
+.bg-soft{background:#E9E8F4}
+.bg-dark{background:#0E0A4D}
+
+/* grain */
+.grain{position:absolute;inset:0;opacity:0.8;mix-blend-mode:multiply;pointer-events:none;z-index:1;background-size:510px 510px}
+.bg-dark .grain{mix-blend-mode:screen;opacity:0.4}
+
+/* orb */
+.orb{position:absolute;pointer-events:none;z-index:1;width:340px;height:340px;object-fit:cover;object-position:bottom left;opacity:0.7;border-radius:50%;transform:rotate(3deg);top:-140px;right:-128px}
+.bg-dark .orb{opacity:0.4}
+
+/* layout zones */
+.content{position:relative;z-index:3;flex:1;display:flex;flex-direction:column;justify-content:center;padding:80px 90px}
+.footer{position:relative;z-index:3;padding:28px 90px;display:flex;align-items:center;justify-content:space-between;border-top:1.5px solid rgba(54,30,176,0.15)}
+.bg-dark .footer{border-top-color:rgba(107,95,208,0.25)}
+
+/* icon area */
+.icon-area{margin-bottom:44px}
+.icon-area svg{filter:drop-shadow(0 4px 20px rgba(21,16,139,0.08))}
+
+/* typography */
+.headline{font-family:'Cormorant Garamond',serif;font-size:72px;font-weight:500;color:#15108B;line-height:1.22;margin-bottom:28px}
+.sub{font-size:32px;font-weight:300;color:#3A3568;line-height:1.65;letter-spacing:0.2px}
+.sub strong{font-weight:500;color:#15108B}
+.anchor{height:4px;background:linear-gradient(270deg,#15108B,rgba(21,16,139,0.04));width:140px;margin-bottom:32px;border-radius:2px}
+
+/* dark overrides */
+.bg-dark .headline{color:#E8E6FF}
+.bg-dark .sub{color:#9890D8}
+.bg-dark .sub strong{color:#D4D0F5}
+.bg-dark .anchor{background:linear-gradient(270deg,#9890D8,rgba(152,144,216,0.04))}
+
+/* footer */
+.f-tag{font-family:'JetBrains Mono',monospace;font-size:22px;color:#8378D0;letter-spacing:2.8px;direction:ltr}
+.f-tag .dot{color:#15108B;margin-right:4px}
+.f-mark{font-family:'JetBrains Mono',monospace;font-size:24px;color:#361EB0;letter-spacing:7px;font-weight:400}
+.bg-dark .f-tag{color:#6B5FD0}
+.bg-dark .f-tag .dot{color:#9890D8}
+.bg-dark .f-mark{color:#9890D8}
+
+/* cover special */
+.cover-headline{font-family:'Cormorant Garamond',serif;font-size:86px;font-weight:500;color:#15108B;line-height:1.2;margin-bottom:32px}
+.cover-sub{font-size:33px;font-weight:300;color:#3A3568;line-height:1.6}
+.swipe{font-family:'JetBrains Mono',monospace;font-size:17px;color:#8378D0;letter-spacing:2px;margin-top:48px;opacity:0.6}
+
+/* cta */
+.cta-btn{display:inline-block;margin-top:36px;padding:22px 60px;border:1.5px solid rgba(152,144,216,0.5);border-radius:60px;font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:400;color:#E8E6FF;letter-spacing:3px}
+
+/* quote block */
+.quote{font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:500;color:#15108B;line-height:1.35;font-style:italic;margin-bottom:24px;opacity:0.85}
+</style>
+</head>
+<body>
+
+<!-- ====== SLIDE 1 — COVER ====== -->
+<div class="frame bg-cream" id="s1">
+  <div class="grain"></div>
+  <img src="icon_only.png" class="orb" alt="">
+  <div class="content">
+    <div class="cover-headline" style="transform:rotate(-0.4deg)">מה AI בעצם<br>עושה כאן?</div>
+    <div class="anchor"></div>
+    <div class="cover-sub">לא מה שחשבת.<br>ובטח לא מה שפחדת.</div>
+    <div class="swipe"><<< בואי נסביר</div>
+  </div>
+  <div class="footer">
+    <span class="f-tag">meet, as you are<span class="dot">.</span></span>
+    <span class="f-mark">One</span>
+  </div>
+</div>
+
+<!-- ====== SLIDE 2 — מה הוא כן עושה ====== -->
+<div class="frame bg-lavender" id="s2">
+  <div class="grain"></div>
+  <img src="icon_only.png" class="orb" alt="">
+  <div class="content">
+    <div class="icon-area">
+      <svg width="100" height="100" viewBox="0 0 100 100" fill="none">
+        <!-- ear/listening -->
+        <path d="M55 20 C72 20 82 34 82 50 C82 66 72 80 55 80" stroke="#15108B" stroke-width="3" opacity="0.25" fill="none"/>
+        <path d="M55 32 C65 32 72 40 72 50 C72 60 65 68 55 68" stroke="#6B5FD0" stroke-width="2.5" opacity="0.35" fill="none"/>
+        <path d="M55 44 C59 44 62 46 62 50 C62 54 59 56 55 56" stroke="#6B5FD0" stroke-width="2" opacity="0.5" fill="none"/>
+        <circle cx="55" cy="50" r="3" fill="#6B5FD0" opacity="0.6"/>
+        <!-- sparkle -->
+        <path d="M30 28 L32 34 L38 36 L32 38 L30 44 L28 38 L22 36 L28 34Z" fill="#6B5FD0" opacity="0.3"/>
+        <path d="M36 62 L37.5 66 L41.5 67.5 L37.5 69 L36 73 L34.5 69 L30.5 67.5 L34.5 66Z" fill="#6B5FD0" opacity="0.25"/>
+      </svg>
+    </div>
+    <div class="headline" style="transform:rotate(0.3deg)">הוא מקשיב<br>ולומד מי את.</div>
+    <div class="anchor"></div>
+    <div class="sub">ה-AI מנהל איתך שיחה טבעית<br>ומזהה דברים שקשה לנסח לבד:<br><br>סגנון תקשורת. דפוסים רגשיים.<br>ערכים. מה גורם לך להרגיש חיבור.<br><br><strong>כל מה שפרופיל רגיל לא יכול לתפוס.</strong></div>
+  </div>
+  <div class="footer">
+    <span class="f-tag">meet, as you are<span class="dot">.</span></span>
+    <span class="f-mark">One</span>
+  </div>
+</div>
+
+<!-- ====== SLIDE 3 — מה הוא לא עושה ====== -->
+<div class="frame bg-cream" id="s3">
+  <div class="grain"></div>
+  <img src="icon_only.png" class="orb" alt="">
+  <div class="content">
+    <div class="headline" style="transform:rotate(-0.3deg)">מה הוא לא עושה?</div>
+    <div class="anchor"></div>
+    <div class="sub" style="font-size:34px;line-height:1.8">לא מחליט בשבילך.<br>לא חושף אותך.<br>לא אומר לך מה להרגיש.<br>לא מנהל את הקשר במקומך.</div>
+    <div class="sub" style="margin-top:40px"><strong>התובנות הן שלך.<br>את בוחרת מה לעשות איתן.</strong></div>
+  </div>
+  <div class="footer">
+    <span class="f-tag">meet, as you are<span class="dot">.</span></span>
+    <span class="f-mark">One</span>
+  </div>
+</div>
+
+<!-- ====== SLIDE 4 — למה זה עובד ====== -->
+<div class="frame bg-lavender" id="s4">
+  <div class="grain"></div>
+  <img src="icon_only.png" class="orb" alt="">
+  <div class="content">
+    <div class="icon-area">
+      <svg width="100" height="100" viewBox="0 0 100 100" fill="none">
+        <!-- chat to lightbulb -->
+        <rect x="10" y="30" width="36" height="28" rx="10" stroke="#15108B" stroke-width="2.5" opacity="0.2"/>
+        <circle cx="22" cy="44" r="3" fill="#6B5FD0" opacity="0.4"/>
+        <circle cx="32" cy="44" r="3" fill="#6B5FD0" opacity="0.3"/>
+        <!-- arrow -->
+        <path d="M52 44 L60 44" stroke="#15108B" stroke-width="2" stroke-linecap="round" opacity="0.2"/>
+        <path d="M57 40 L62 44 L57 48" stroke="#15108B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.2" fill="none"/>
+        <!-- lightbulb -->
+        <circle cx="78" cy="38" r="14" stroke="#6B5FD0" stroke-width="2.5" opacity="0.35"/>
+        <circle cx="78" cy="38" r="14" fill="#6B5FD0" opacity="0.08"/>
+        <line x1="74" y1="54" x2="82" y2="54" stroke="#6B5FD0" stroke-width="2" stroke-linecap="round" opacity="0.3"/>
+        <line x1="75" y1="58" x2="81" y2="58" stroke="#6B5FD0" stroke-width="2" stroke-linecap="round" opacity="0.25"/>
+        <path d="M78 28 L78 32" stroke="#6B5FD0" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+        <path d="M68 32 L70 35" stroke="#6B5FD0" stroke-width="1.5" stroke-linecap="round" opacity="0.3"/>
+        <path d="M88 32 L86 35" stroke="#6B5FD0" stroke-width="1.5" stroke-linecap="round" opacity="0.3"/>
+      </svg>
+    </div>
+    <div class="headline" style="transform:rotate(0.35deg)">למה זה עובד?</div>
+    <div class="anchor"></div>
+    <div class="sub">כי יש דברים שקל לספר בשיחה<br>אבל קשה לכתוב בפרופיל.<br><br>One מקשיבה לדברים האלה<br>ומתרגמת אותם להתאמה מדויקת.<br><br><strong>שיחה אמיתית. לא שאלון.<br>הבנה אמיתית. לא אלגוריתם עיוור.</strong></div>
+  </div>
+  <div class="footer">
+    <span class="f-tag">meet, as you are<span class="dot">.</span></span>
+    <span class="f-mark">One</span>
+  </div>
+</div>
+
+<!-- ====== SLIDE 5 — CTA ====== -->
+<div class="frame bg-dark" id="s5">
+  <div class="grain"></div>
+  <img src="icon_only.png" class="orb" alt="">
+  <div class="content">
+    <div class="quote">״One עוזרת לך להבין את עצמך.<br>את בוחרת איך להביא את זה לקשר.״</div>
+    <div class="anchor"></div>
+    <div class="sub">AI שמקשיב, לא שופט.<br>שלומד אותך, לא מחליט בשבילך.</div>
+    <div class="cta-btn">joinone.io</div>
+  </div>
+  <div class="footer">
+    <span class="f-tag">meet, as you are<span class="dot">.</span></span>
+    <span class="f-mark">One</span>
+  </div>
+</div>
+
+<script>
+const grainSVG = `<svg xmlns='http://www.w3.org/2000/svg' width='510' height='510' viewBox='0 0 510 510'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.3' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncA type='linear' slope='0.65'/></feComponentTransfer></filter><rect width='510' height='510' filter='url(%23n)'/></svg>`;
+const grainBg = `data:image/svg+xml,${encodeURIComponent(grainSVG)}`;
+document.querySelectorAll('.grain').forEach(el => {
+  el.style.backgroundImage = `url('${grainBg}')`;
+});
+</script>
+
+</body>
+</html>
