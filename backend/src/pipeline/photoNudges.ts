@@ -46,7 +46,7 @@ export interface PhotoNudgeResult {
 // ── Gender helper ────────────────────────────────────────────────
 
 function gn(gender: string | null, m: string, f: string): string {
-  return gender === "woman" ? f : m;
+  return gender === "man" ? m : f;
 }
 
 // ── Days since a date ───────────────────────────────────────────
@@ -191,6 +191,8 @@ export async function runPhotoNudges(force = false): Promise<PhotoNudgeResult> {
       AND COALESCE(u.email, '') NOT LIKE '%@test.com'
       AND COALESCE(u.gender, '') != 'man'
       AND COALESCE(u.looking_for_gender, '') != 'man'
+      AND u.profile_complete = TRUE
+      AND u.consent_accepted = TRUE
       AND EXISTS (SELECT 1 FROM page_views WHERE user_id = u.id LIMIT 1)
   `);
 

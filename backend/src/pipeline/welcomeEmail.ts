@@ -52,8 +52,8 @@ export async function sendPoolWelcomeEmail(userId: number): Promise<WelcomeEmail
     return { sent: false, skipped_reason: "blocked_test_domain" };
   }
 
-  const isFemale = user.gender === "woman";
-  const gn = (m: string, f: string) => isFemale ? f : m;
+  const isMale = user.gender === "man";
+  const gn = (m: string, f: string) => isMale ? m : f;
 
   const subject = `הניתוח ${gn("שלך", "שלך")} ב-One הושלם`;
   const html = `<div dir="rtl" style="font-family:Arial,sans-serif;line-height:1.8;color:#333;max-width:500px">

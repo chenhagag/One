@@ -1,6 +1,55 @@
 # Mobile (Capacitor) Agent — Work Log
 
-## Latest: 2026-10-15 — System Health Fixes + Adi Dashboard + Settings Crash
+## Latest: 2026-12-01 — iOS Capacitor Build + Staging Sync
+
+### iOS build on Mac — in progress
+- Claude on Mac built iOS Capacitor project — partially working on simulator
+- Commit pushed to staging: `iOS app: Capacitor iOS platform, Sign in with Apple, native OAuth return, FCM push`
+- Includes: Xcode project (SPM), Sign in with Apple, iOS OAuth redirect (`io.joinone.app://auth/callback`), FCM push via Firebase Messaging, native API base follows loaded origin
+- Apple Developer Web Authentication configured: `mzomxyoryshwqlrkuita.supabase.co` as domain, callback URL set
+- Next: test on real iPhone device, complete App Store Connect metadata, submit for review
+
+---
+
+## 2026-11-05 — iOS App Store Connect Setup
+
+### Apple Developer — App registered
+- Bundle ID: `io.joinone.app` (Explicit) — matches existing Capacitor config
+- Capabilities enabled: Push Notifications, Associated Domains, Sign in with Apple
+- Platform: iOS only
+- SKU: `one-ios-001`
+
+### App Store Connect — partial setup
+- **Done:**
+  - App created with Bundle ID `io.joinone.app`
+  - Copyright: © 2026 One
+  - Support URL: `https://joinone.io/support.html`
+  - Support page created (`frontend/public/support.html`) — static HTML, deployed
+- **Still needed before submission:**
+  - Description (תיאור האפליקציה)
+  - Keywords
+  - Privacy Policy URL
+  - Age Rating
+  - Category (Social Networking / Lifestyle)
+  - Price (Free)
+  - Screenshots (have mobile-sized ones, need to match Apple specs)
+  - App Store Banner (3840×1646px or 5244×2950px) — marketing image, do in Canva
+  - Sign in with Apple — implement in code (Supabase + frontend)
+  - Demo account for Apple reviewers
+  - IPA build — requires Mac + Xcode
+
+### Next steps (requires Mac with Xcode)
+1. Install Xcode on borrowed Mac
+2. `npx cap add ios` — add iOS platform to Capacitor
+3. Build + configure signing in Xcode
+4. Test on simulator / device
+5. Upload IPA to App Store Connect
+6. Complete remaining App Store listing fields
+7. Submit for review
+
+---
+
+## 2026-10-15 — System Health Fixes + Adi Dashboard + Settings Crash
 
 ### Adi dashboard — filter pre-campaign users — DONE
 - Adi started promoting on 2026-10-14, but `/barazany` URL existed before
