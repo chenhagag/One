@@ -1835,12 +1835,29 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
                       setScreen("stalled_chat");
                     }}
                     style={{
-                      padding: "10px 20px", marginBottom: 20,
+                      padding: "10px 20px", marginBottom: 10,
                       background: "none", color: "#6366f1", border: "1px solid #d4d0e8", borderRadius: 10,
                       fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
                     }}
                   >
                     חזרה לצ׳אט עם {m.partner_name} →
+                  </button>
+                )}
+
+                {/* Match card button for stalled/cancelled matches that have a card */}
+                {m.match_card_data && (
+                  <button
+                    onClick={() => {
+                      setActiveMatchCard({ ...m.match_card_data, match_id: m.match_id, partner_name: m.partner_name });
+                      setScreen("match_card");
+                    }}
+                    style={{
+                      padding: "10px 20px", marginBottom: 20,
+                      background: "none", color: "#7b5fa3", border: "1px solid #e0ddf5", borderRadius: 10,
+                      fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
+                    }}
+                  >
+                    צפייה בכרטיס ההתאמה
                   </button>
                 )}
 
