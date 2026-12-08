@@ -4532,7 +4532,7 @@ function MatchDetailModal({ matchDetail, setMatchDetail, onReload, onCardPreview
           ].map((u, i) => (
             <div key={i} style={{ border: "1px solid #e5e7eb", borderRadius: 8, padding: 16 }}>
               {u.photos && u.photos.length > 0 && (
-                <img src={u.photos[0]} style={{ width: "100%", maxHeight: 320, objectFit: "cover", objectPosition: "top", borderRadius: 8, marginBottom: 8 }} onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
+                <img src={u.photos[0]} style={{ width: "100%", aspectRatio: "3/4", objectFit: "contain", borderRadius: 8, marginBottom: 8, background: "#f3f4f6" }} onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
               )}
               <h4 style={{ margin: "0 0 4px" }}>{u.name}</h4>
               <p style={{ margin: "0 0 4px", fontSize: 13, color: "#6b7280" }}>{u.age}, {u.city}, {genderLabel(u.gender)}</p>
