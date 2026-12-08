@@ -445,7 +445,7 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
   const [answeredQuestion, setAnsweredQuestion] = useState<{ question_text: string; answer: string; options?: string[] | null } | null>(null);
   const [closedChannels, setClosedChannels] = useState<Record<string, boolean>>({});
   const [matchingProgress, setMatchingProgress] = useState<{ total_pool_profiles: number; scanned_profiles: number; status_text: string } | null>(null);
-  const [activeMatchCard, setActiveMatchCard] = useState<{ match_id: number; data: any; partner_name: string; partner_age: number | null; partner_city: string | null; my_name: string; partner_photo: string | null; my_photo: string | null; is_blind_match?: boolean } | null>(null);
+  const [activeMatchCard, setActiveMatchCard] = useState<{ match_id: number; data: any; partner_name: string; partner_age: number | null; partner_city: string | null; my_name: string; partner_photo: string | null; my_photo: string | null; is_blind_match?: boolean; _fromPastMatch?: boolean } | null>(null);
   const [matchCardViewedId, setMatchCardViewedId] = useState<number | null>(() => {
     const stored = localStorage.getItem(`match_card_viewed_${user.id}`);
     return stored ? parseInt(stored, 10) || null : null;
@@ -1052,7 +1052,7 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
           {/* Match hub — shown when user has an active match */}
           {activeMatchCard && (
             <button
-              style={(screen === "match_hub" || screen === "match_card" || screen === "match_chat" || screen === "cancel_match") ? styles.sidebarItemActive : styles.sidebarItem}
+              style={(screen === "match_hub" || (screen === "match_card" && !activeMatchCard?._fromPastMatch) || screen === "match_chat" || screen === "cancel_match") ? styles.sidebarItemActive : styles.sidebarItem}
               onClick={() => {
                 setScreen("match_hub");
                 setMenuOpen(false);
@@ -1069,7 +1069,7 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
           {/* Past matches — shown when user has cancelled/stalled matches */}
           {hasPastMatches && (
             <button
-              style={(screen === "past_matches" || screen === "past_match_detail" || screen === "stalled_chat") ? styles.sidebarItemActive : styles.sidebarItem}
+              style={(screen === "past_matches" || screen === "past_match_detail" || screen === "stalled_chat" || (screen === "match_card" && activeMatchCard?._fromPastMatch)) ? styles.sidebarItemActive : styles.sidebarItem}
               onClick={() => { setScreen("past_matches"); setMenuOpen(false); }}
             >
               <IconImg src="/icons/accurateMatch.png" />
@@ -1848,7 +1848,7 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
                 {m.match_card_data && (
                   <button
                     onClick={() => {
-                      setActiveMatchCard({ data: m.match_card_data, match_id: m.match_id, partner_name: m.partner_name, partner_age: m.partner_age, partner_city: m.partner_city, partner_photo: m.partner_photo, my_name: user.first_name, my_photo: null, _fromPastMatch: true });
+                      setActiveMatchCard({ data: m.match_card_data, match_id: m.match_id, partner_name: m.partner_name, partner_age: m.partner_age, partner_city: m.partner_city, partner_photo: m.partner_photo, my_name: user.first_name, my_photo: m.my_photo || null, _fromPastMatch: true });
                       setScreen("match_card");
                     }}
                     style={{
