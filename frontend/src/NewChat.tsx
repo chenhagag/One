@@ -1438,14 +1438,14 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
           activeMatchCard ? (
             <MatchCard
               user={user}
-              onBack={() => setScreen("match_hub")}
+              onBack={() => setScreen(activeMatchCard._fromPastMatch ? "past_match_detail" : "match_hub")}
               matchData={{
-                person1: { name: activeMatchCard.my_name, photo: activeMatchCard.my_photo || "" },
-                person2: { name: activeMatchCard.partner_name, photo: activeMatchCard.partner_photo || "" },
+                person1: { name: activeMatchCard.my_name || user.first_name || "", photo: activeMatchCard.my_photo || "" },
+                person2: { name: activeMatchCard.partner_name || "", photo: activeMatchCard.partner_photo || "" },
                 ...activeMatchCard.data,
               }}
               isDemo={false}
-              onStartChat={() => { setScreen("match_chat"); setUnreadMatchMessages(0); }}
+              onStartChat={activeMatchCard._fromPastMatch ? undefined : () => { setScreen("match_chat"); setUnreadMatchMessages(0); }}
             />
           ) : (
             <MatchCard user={user} onBack={() => setScreen("match_card_consent")} isDemo={true} />
@@ -1848,7 +1848,7 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
                 {m.match_card_data && (
                   <button
                     onClick={() => {
-                      setActiveMatchCard({ data: m.match_card_data, match_id: m.match_id, partner_name: m.partner_name, partner_age: m.partner_age, partner_city: m.partner_city, partner_photo: m.partner_photo });
+                      setActiveMatchCard({ data: m.match_card_data, match_id: m.match_id, partner_name: m.partner_name, partner_age: m.partner_age, partner_city: m.partner_city, partner_photo: m.partner_photo, my_name: user.first_name, my_photo: null, _fromPastMatch: true });
                       setScreen("match_card");
                     }}
                     style={{

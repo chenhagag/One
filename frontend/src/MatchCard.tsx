@@ -128,7 +128,7 @@ export default function MatchCard({ user, onBack, matchData, isDemo, isBlindMatc
                   <img src={data.person1.photo} alt={data.person1.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                 ) : (
                   <div style={{ width: "100%", height: "100%", background: "#e0ddf5", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, color: "#6366f1", fontWeight: 700 }}>
-                    {data.person1.name.charAt(0)}
+                    {data.person1.name?.charAt(0)}
                   </div>
                 )}
               </div>
@@ -160,7 +160,7 @@ export default function MatchCard({ user, onBack, matchData, isDemo, isBlindMatc
                   <img src={data.person2.photo} alt={data.person2.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                 ) : (
                   <div style={{ width: "100%", height: "100%", background: "#e0ddf5", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, color: "#6366f1", fontWeight: 700 }}>
-                    {data.person2.name.charAt(0)}
+                    {data.person2.name?.charAt(0)}
                   </div>
                 )}
               </div>
