@@ -1811,6 +1811,13 @@ app.get("/users/:id/match-history", requireUserAuth, async (req, res) => {
       [userId]
     );
 
+    // Get user's own photos (prefer 2nd photo like active match card does)
+    const myPhotos = await pgQueryAll<any>(
+      "SELECT filename FROM user_photos WHERE user_id = $1 ORDER BY is_primary DESC, created_at ASC LIMIT 2",
+      [userId]
+    );
+    const myPhotoUrl = myPhotos.length > 1 ? `/uploads/${myPhotos[1].filename}` : myPhotos.length > 0 ? `/uploads/${myPhotos[0].filename}` : null;
+
     const result = [];
     for (const m of matches) {
       const isUser1 = m.user1_id === userId;
@@ -1826,6 +1833,7 @@ app.get("/users/:id/match-history", requireUserAuth, async (req, res) => {
         partner_age: isUser1 ? m.user2_age : m.user1_age,
         partner_city: isUser1 ? m.user2_city : m.user1_city,
         partner_photo: photo ? `/uploads/${photo.filename}` : null,
+        my_photo: myPhotoUrl,
         cancelled_by: m.cancelled_by,
         my_feedback: isUser1 ? m.cancellation_feedback_user1 : m.cancellation_feedback_user2,
         match_card_data: m.match_card_data,
