@@ -2682,7 +2682,7 @@ function UserDetail({ userId, onBack, onStartChat, onViewDashboard, onViewNewCha
             });
             const pendingSent = matches.filter((m: any) => {
               const thisRating = userId === m.user1_id ? m.user1_rating : m.user2_rating;
-              return m.sent_for_rating_to === userId && m.sent_for_rating_at && !thisRating;
+              return m.sent_for_rating_to === userId && m.sent_for_rating_at && !thisRating && !["cancelled", "rejected_by_users"].includes(m.status);
             });
             if (ratedMatches.length === 0 && pendingSent.length === 0) return null;
             const rl = (r: string | null) => r === "bullseye" ? "✅ בול" : r === "possible" ? "🟡 אפשרי" : r === "miss" ? "❌ לא" : r === "known_person" ? "👤 מכיר/ה" : "—";
@@ -4532,7 +4532,7 @@ function MatchDetailModal({ matchDetail, setMatchDetail, onReload, onCardPreview
           ].map((u, i) => (
             <div key={i} style={{ border: "1px solid #e5e7eb", borderRadius: 8, padding: 16 }}>
               {u.photos && u.photos.length > 0 && (
-                <img src={u.photos[0]} style={{ width: "100%", maxHeight: 200, objectFit: "cover", borderRadius: 8, marginBottom: 8 }} onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
+                <img src={u.photos[0]} style={{ width: "100%", maxHeight: 200, objectFit: "cover", objectPosition: "top", borderRadius: 8, marginBottom: 8 }} onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
               )}
               <h4 style={{ margin: "0 0 4px" }}>{u.name}</h4>
               <p style={{ margin: "0 0 4px", fontSize: 13, color: "#6b7280" }}>{u.age}, {u.city}, {genderLabel(u.gender)}</p>
@@ -5677,7 +5677,7 @@ function CandidateMatchesTab({ onViewDashboard, onStartChat, onViewNewChat }: { 
                   ) : (
                     <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
                       <span style={s.badge}>{cm.status}</span>
-                      {cm.status === "scored" && (
+                      {(cm.status === "scored" || cm.status === "optional") && (
                         <button
                           style={{ padding: "2px 6px", fontSize: 10, border: "1px solid #28a745", borderRadius: 4, cursor: "pointer", background: "#d4edda", color: "#155724", fontWeight: 600 }}
                           onClick={async () => {
