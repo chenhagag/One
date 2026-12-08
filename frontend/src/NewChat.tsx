@@ -1295,7 +1295,7 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
                       style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                   ) : (
                     <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "#6366f1", fontWeight: 700, fontSize: 28 }}>
-                      {activeMatchCard.partner_name.charAt(0)}
+                      {activeMatchCard.partner_name?.charAt(0)}
                     </div>
                   )}
                 </div>
@@ -1848,7 +1848,7 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
                 {m.match_card_data && (
                   <button
                     onClick={() => {
-                      setActiveMatchCard({ ...m.match_card_data, match_id: m.match_id, partner_name: m.partner_name });
+                      setActiveMatchCard({ data: m.match_card_data, match_id: m.match_id, partner_name: m.partner_name, partner_age: m.partner_age, partner_city: m.partner_city, partner_photo: m.partner_photo });
                       setScreen("match_card");
                     }}
                     style={{
@@ -2179,7 +2179,7 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
                           style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                       ) : (
                         <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "#6366f1", fontWeight: 700, fontSize: 20 }}>
-                          {activeMatchCard.partner_name.charAt(0)}
+                          {activeMatchCard.partner_name?.charAt(0)}
                         </div>
                       )}
                     </div>
