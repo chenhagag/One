@@ -531,6 +531,17 @@ export default function App() {
           // Store code in state and switch to auth_callback WITHOUT reloading
           setDeepLinkCode(code);
           setView("auth_callback");
+        } else {
+          // Provider/Supabase error comes back as ?error=…&error_description=… (query or hash).
+          // A user cancel just returns to the login screen; anything else is shown there.
+          const hash = new URLSearchParams(urlObj.hash.replace(/^#/, ""));
+          const err = urlObj.searchParams.get("error") || hash.get("error");
+          const desc = urlObj.searchParams.get("error_description") || hash.get("error_description") || "";
+          if (err) {
+            console.warn("[deep link] OAuth error:", err, desc);
+            const cancelled = /cancel/i.test(err) || /cancel/i.test(desc);
+            if (!cancelled) setAuthNotice("ההתחברות נכשלה. אפשר לנסות שוב או להתחבר במייל.");
+          }
         }
       }
     });

@@ -4,6 +4,8 @@
 Responsible for building, maintaining, and publishing the One mobile apps via Capacitor.
 Covers both **Android** (active) and **iOS** (future — requires Mac).
 
+**Sign in with Apple client secret** expires every ≤6 months (current: 2027-06-06, renew ~2027-05-20). Procedure: `APPLE-SIGNIN-SECRET-RENEWAL.md` in this folder.
+
 ## Architecture
 - **Wrapper**: Capacitor — native shell loading web frontend
 - **Frontend delivery**: `server.url: 'https://joinone.io'` — app loads live frontend from server, NOT bundled assets

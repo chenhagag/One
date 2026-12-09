@@ -43,3 +43,6 @@ google-services.json
 
 # Claude Code local settings
 .claude/
+
+# Apple private keys (Sign in with Apple / APNs) — never commit
+*.p8

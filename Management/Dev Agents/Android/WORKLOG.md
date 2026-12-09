@@ -1,6 +1,80 @@
 # Mobile (Capacitor) Agent — Work Log
 
-## Latest: 2026-12-01 — iOS Capacitor Build + Staging Sync
+## Latest: 2026-12-03/08 — Sign in with Apple (staging)
+
+### מה הוגדר
+- **Apple Developer**: Services ID `io.joinone.app.web` (Primary App ID `io.joinone.app`, Team `H3652VHKL4`). Domains: `auth.joinone.io` + `mzomxyoryhswqlrkuita.supabase.co`. Return URLs: `https://auth.joinone.io/auth/v1/callback` + `https://mzomxyoryhswqlrkuita.supabase.co/auth/v1/callback`. Key ID `QDWKJGYC5Q` (Sign in with Apple)
+- **Private key**: `~/one-apple-signin/AuthKey_QDWKJGYC5Q.p8` על ה-Mac של Chen (מחוץ לריפו, `chmod 600`) + גיבוי מאובטח אצל Chen. `*.p8` נוסף ל-`.gitignore`
+- **Client secret**: נוצר מקומית ע"י Chen בטרמינל שלה (`apple-client-secret.mjs | pbcopy`), לא עבר בצ'אט. **פג 2027-06-06 → לחדש ~2027-05-20**. הליך מלא: `APPLE-SIGNIN-SECRET-RENEWAL.md`. Generator בגיט: `frontend/ios/scripts/apple-client-secret.mjs` (בלי מפתח/secret)
+- **Supabase** (Auth → Providers → Apple): enabled, Client IDs = `io.joinone.app.web`, Secret Key הוזן ידנית ע"י Chen
+- **אימות 2026-12-08** (רק ערכים ציבוריים): `auth.joinone.io/auth/v1/authorize?provider=apple` → 302 ל-`appleid.apple.com` עם `client_id=io.joinone.app.web`, `redirect_uri=https://auth.joinone.io/auth/v1/callback`, `scope=email name`; דף Apple נטען בלי `invalid_client`. (לפני ההגדרה: 400 "provider is not enabled")
+- **ממצא**: Supabase שולח לספקים את ה-custom domain `auth.joinone.io` כ-redirect_uri, לכן הוא חייב להיות רשום ב-Services ID. שם הפרויקט הנכון: `mzomxyory`**hs**`wqlrkuita`
+
+### Flow (iOS)
+Supabase OAuth (PKCE) בתוך SFSafariViewController → Apple → `https://auth.joinone.io/auth/v1/callback` → `io.joinone.app://auth/callback?code=` → `appUrlOpen` (App.tsx) → AuthCallback → `/auth/exchange-code` → `/auth/sync`. אותו מסלול כמו Google. לא native ASAuthorization (דורש plugin + build חתום) — אפשר לעבור בעתיד; אז להוסיף `io.joinone.app` ל-Client IDs
+
+### שינויי קוד (commit זה)
+- `AuthScreen.tsx`: כפתור Apple רק ב-`isNativeApp() && ios` (קודם גם Safari ב-iOS)
+- `App.tsx`: deep link עם `error` ובלי `code` → הודעה במסך הכניסה; ביטול (cancel) → חזרה שקטה (קודם: שקט תמיד)
+
+### נבדק בהצלחה
+- 2026-12-08: **Apple sign-in באתר staging** (Safari באייפון של Chen; הקוד שהיה פרוס אז עוד הציג Apple ב-Safari) — הצליח. Apple החזירה ל-One **private relay email** (Hide My Email) — הכתובת עצמה לא נרשמת כאן
+- 2026-12-01: Google + Magic Link באפליקציה בסימולטור מול staging (חזרה לאפליקציה + session אחרי סגירה ופתיחה)
+- הסימולטור (2026-12-08): אומת מתוך ה-bundle המותקן — `server.url` = `https://one-staging.up.railway.app`, ו-WebsiteData origin = one-staging בלבד
+
+### טרם נבדק
+- **Apple באפליקציית iOS הנייטיבית** — הסימולטור הסתבך; הבא: build חתום על אייפון פיזי מול staging (חזרה לאפליקציה, session אחרי סגירה/פתיחה, returning user, cancel). ב-2026-12-08 עדיין אין signing identity ב-Mac ואין מכשיר מחובר (צריך Apple ID ב-Xcode + Developer Mode)
+- Google + Magic Link בווב אחרי שינוי מסך הכניסה (הקוד שלהם לא השתנה, אבל המסך משותף)
+- הודעת השגיאה החדשה של deep link
+
+### סביבות — חשוב לכל בדיקה
+- **Supabase Auth משותף** ל-staging ול-production (project `mzomxyoryhswqlrkuita` דרך `auth.joinone.io`, אותו anon key ref בשני הבנדלים). כל כניסה בבדיקה יוצרת/משנה רשומה ב-`auth.users` שגם פרודקשן רואה — **לא לתאר בדיקות כמבודדות מפרודקשן**
+- Hide My Email → משתמש auth חדש. אימייל אמיתי שכבר קיים ב-Supabase (למשל חשבון Google/אדמין) → Supabase עשוי לקשר את Apple לחשבון הקיים
+- **DB אפליקטיבי נפרד**: 2026-12-08 `/api/cities` (קוד זהה ב-main וב-staging) מחזיר 68 ערים ב-staging מול 149 בפרודקשן → staging כותב ל-DB אחר. (staging חסר ערים — לבחור עיר קרובה בבדיקות)
+- תיקיית scratchpad מתנקה — build products של סימולטור עלולים להיעלם, לבנות מחדש
+
+### לפני פרודקשן
+- Revoke לטוקן Apple במחיקת חשבון (App Store 5.1.1(v)) — לא קיים; דורש את המפתח כ-env var ב-backend, לא בגיט
+- Private Email Relay: לרשום `noreply@joinone.io` (ומקור מיילי Supabase) ב-Apple Developer
+- Hide My Email יוצר חשבון נפרד מחשבון Google קיים
+- בדיקה באייפון פיזי → merge ל-main רק באישור → Archive
+
+---
+
+## 2026-11-30/12-01 — iOS app (Mac חדש)
+
+### Status
+- iOS project ב-`frontend/ios/` (commit `4a3ee11` נדחף ל-staging ונפרס 2026-12-01). Build לסימולטור עובר, האפליקציה עולה ומציגה כניסה (Google + Apple + email)
+- Magic link נבדק ידנית בסימולטור ✅
+- Google OAuth מול staging ✅ (2026-12-01, משתמשת בדיקה): חוזר לאפליקציה דרך `io.joinone.app://auth/callback` בלי כניסה נוספת, הדפדפן נסגר, session נשמר אחרי סגירה מלאה ופתיחה מחדש. (לפני התיקון, מול הפרונטנד הישן: נכנס רק בתוך SFSafariViewController)
+- אימות deploy: AASA ב-staging מכיל `H3652VHKL4` ב-`application/json`; bundle `index-CfYWymEV.js` מכיל את ה-callback החדש
+- git push מהטרמינל נכשל (`could not read Username for 'https://github.com'`) — אין credentials ב-Keychain/gh. Push דרך GitHub Desktop
+- Build לבדיקת staging: `xcodebuild ... -derivedDataPath <scratchpad> CODE_SIGNING_ALLOWED=NO` אחרי עריכה זמנית של `server.url`; הקונפיג הוחזר ל-joinone.io (ה-build המותקן בסימולטור עדיין מצביע על staging)
+
+### Native changes
+- `AppDelegate.swift`: Firebase configure (רק אם `GoogleService-Info.plist` קיים — אחרת לא קורס), APNs→FCM token, push hooks, `SceneDelegate` שמעביר ל-`SceneDelegateProxy` של Capacitor
+- `Info.plist`: UIApplicationSceneManifest, CFBundleURLTypes (`io.joinone.app`), NSCamera/NSPhotoLibrary usage
+- `project.pbxproj`: `DEVELOPMENT_TEAM = H3652VHKL4`, `CODE_SIGN_ENTITLEMENTS`, SPM `firebase-ios-sdk` exactVersion 12.19.3 (FirebaseMessaging)
+- `App.entitlements`: `aps-environment` development, associated domains `joinone.io`, applesignin
+- לא שדרגנו ל-Capacitor 9 (יצא 2026-11-30)
+
+### Gotchas
+- Xcode 27: אין Simulator.app, יש DeviceHub. אפשר `xcrun simctl install/launch/openurl/io screenshot`
+- `xcodebuild ... -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build` לבדיקה בלי חתימה
+- `ios/App/App/capacitor.config.json` מוחרג מגיט ונוצר ב-`npx cap sync ios` — לבדיקת staging לערוך זמנית ולהחזיר ל-joinone.io
+- הפרונטנד נטען מ-`server.url`, אז שינויי JS נכנסים רק אחרי deploy. OAuth ב-iOS תלוי ב-`io.joinone.app://auth/callback` ב-Supabase Redirect URLs (אחרת חוזר בשקט ל-Site URL)
+
+### Open (ידני)
+- Apple Developer: Services ID (Sign in with Apple, domain `auth.joinone.io`, return URL מדף Apple ב-Supabase), key ל-Sign in with Apple, key ל-APNs
+- Supabase: Apple provider (secret JWT פג כל 6 חודשים)
+- Firebase: iOS app → `GoogleService-Info.plist` + העלאת APNs key (Team H3652VHKL4)
+- אייקון אפליקציה, בדיקות על אייפון אמיתי, Archive + העלאה
+
+---
+
+## 2026-12-01 — iOS Capacitor Build + Staging Sync
+> הערה (2026-12-08): בסעיף למטה הדומיין נכתב `mzomxyoryshwqlrkuita` — שגיאת כתיב. הנכון: `mzomxyoryhswqlrkuita`, ונוסף גם `auth.joinone.io` (ראו סעיף 2026-12-03/08).
+
 
 ### iOS build on Mac — in progress
 - Claude on Mac built iOS Capacitor project — partially working on simulator

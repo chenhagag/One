@@ -61,6 +61,7 @@
 
 ### מתי לגשת לאיזה סוכן
 - "בוא נבנה AAB" / Google Play / iOS / Capacitor → **Mobile (Capacitor)**
+- חידוש Apple client secret / Sign in with Apple secret (פג כל 6 חודשים, הבא ~2027-05-20) → **Mobile (Capacitor)**, הליך מלא: `Management/Dev Agents/Android/APPLE-SIGNIN-SECRET-RENEWAL.md`. לעולם לא להריץ את יצירת ה-secret דרך Claude או להציג אותו בצ'אט — Chen מריצה בטרמינל שלה
 - ניתוח / traits / prompts של analysis / cognitiveScore / safeOutputLayer / MBTI / Enneagram → **Analysis**
 - באג ב-API / שינוי DB / RAG infra → **Backend**
 - שיחה / צ'אט / prompt / chatManager / NewChat / ערוצים / recommendations / taste test / cognitive → **Conversation**
