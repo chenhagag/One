@@ -47,8 +47,9 @@ export default function AuthScreen({ onOtpSuccess, notice, entryPoint, onEntryPo
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches || (window.navigator as any).standalone === true;
   const isMobile = /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent);
   const isAndroid = /android/i.test(navigator.userAgent);
-  // Sign in with Apple: required by App Store guideline 4.8 alongside Google. Shown on iOS (app + Safari).
-  const isIOS = getPlatform() === "ios" || /iphone|ipad|ipod/i.test(navigator.userAgent);
+  // Sign in with Apple: required by App Store guideline 4.8 alongside Google. Shown only inside the native iOS app
+  // (not in web/Safari) until it is rolled out more widely.
+  const showApple = isNativeApp() && getPlatform() === "ios";
 
   async function handleOAuth(provider: "google" | "apple") {
     setLoading(provider);
@@ -602,7 +603,7 @@ export default function AuthScreen({ onOtpSuccess, notice, entryPoint, onEntryPo
           <GoogleLogo />
           Continue with Google
         </button>
-        {isIOS && (
+        {showApple && (
           <button
             onClick={() => handleOAuth("apple")}
             disabled={!!loading}
