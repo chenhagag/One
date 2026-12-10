@@ -3734,6 +3734,25 @@ function SettingsView({ user, onLogout, onShowMatchCardInfo, isWW, hasNativeApp 
           </button>
         </div>
 
+        {/* Download app — Android web only */}
+        {!isNativeApp() && /android/i.test(navigator.userAgent) && (
+          <div style={{ background: "#fff", borderRadius: 14, padding: "16px 20px", boxShadow: "0 1px 4px rgba(0,0,0,0.04)", marginBottom: 20 }}>
+            <h3 style={titleStyle}>האפליקציה שלנו</h3>
+            <p style={{ fontSize: 13, color: "#6b7280", lineHeight: 1.6, margin: "0 0 12px" }}>
+              {isFemale ? "הורידי" : "הורד"} את אפליקציית One לחוויה טובה יותר וקבלת התראות על התאמות והודעות.
+            </p>
+            <a
+              href="https://play.google.com/store/apps/details?id=io.joinone.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "10px 20px", fontSize: 13, fontWeight: 600, background: "#1a1a2e", color: "#fff", borderRadius: 10, textDecoration: "none", fontFamily: "inherit" }}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 01-.61-.92V2.734a1 1 0 01.609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-1.252l2.545 1.47a1 1 0 010 1.732l-2.545 1.47-2.532-2.535 2.532-2.137zM5.864 3.455L16.8 9.788l-2.302 2.302-8.634-8.635z" fill="#fff"/></svg>
+              Google Play
+            </a>
+          </div>
+        )}
+
         {/* Deletion / Reset / Freeze Modal */}
         {showDeleteModal && (
           <div style={{
