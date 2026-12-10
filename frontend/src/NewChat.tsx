@@ -3415,7 +3415,7 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
                 המערכת נמצאת בגרסת הרצה ראשונית (MVP). הצ׳אט עדיין נמצא בשיפור, ולכן ייתכנו ניסוחים פחות מדויקים או טעויות נקודתיות.
               </p>
               <p style={{ fontSize: 11, color: "#bbb", margin: "0 0 6px" }}>{isWW ? "מוזמנות" : "מוזמנים"} לשתף אותנו בתקלות, שאלות או כל דבר אחר:</p>
-              <div style={{ display: "flex", justifyContent: "center", gap: 24 }}>
+              <div style={{ display: "flex", justifyContent: "center", gap: 24, marginBottom: !isNativeApp() && /android/i.test(navigator.userAgent) ? 8 : 0 }}>
                 <div style={{ cursor: "pointer", opacity: 0.55, transition: "opacity 0.15s" }} onClick={() => setScreen("bug_report")} title="משוב">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8b7ba8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
@@ -3432,6 +3432,17 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
                   </svg>
                 </a>
               </div>
+              {!isNativeApp() && /android/i.test(navigator.userAgent) && (
+                <a
+                  href="https://play.google.com/store/apps/details?id=io.joinone.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, color: "#8b7ba8", textDecoration: "none", opacity: 0.7 }}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 01-.61-.92V2.734a1 1 0 01.609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-1.252l2.545 1.47a1 1 0 010 1.732l-2.545 1.47-2.532-2.535 2.532-2.137zM5.864 3.455L16.8 9.788l-2.302 2.302-8.634-8.635z" fill="#8b7ba8"/></svg>
+                  זמינה גם כאפליקציה
+                </a>
+              )}
             </div>
           );
         })()}
