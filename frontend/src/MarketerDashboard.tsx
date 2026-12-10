@@ -35,9 +35,11 @@ export default function MarketerDashboard({ userEmail, onBack, endpoint, title, 
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  function loadData() {
+  const [selectedMonth, setSelectedMonth] = useState<string>(""); // "" = last 30 days, "all" = all time, "YYYY-MM" = specific month
+  function loadData(month?: string) {
     setLoading(true);
-    apiFetch(endpoint)
+    const qs = month === "all" ? "?month=all" : month ? `?month=${month}` : "";
+    apiFetch(`${endpoint}${qs}`)
       .then(r => {
         if (!r.ok) throw new Error("אין גישה");
         return r.json();
@@ -94,8 +96,28 @@ export default function MarketerDashboard({ userEmail, onBack, endpoint, title, 
           <StatCard label="במאגר" value={data.in_pool} color="#10b981" />
         </div>
 
-        {/* Period label */}
-        <div style={{ fontSize: 12, color: "#8b7ba8", marginBottom: 12 }}>תקופה: 30 יום אחרונים</div>
+        {/* Month selector */}
+        {data.available_months && data.available_months.length > 0 && (
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 16 }}>
+            <button
+              onClick={() => { setSelectedMonth(""); loadData(); }}
+              style={{ padding: "5px 12px", fontSize: 12, fontWeight: selectedMonth === "" ? 700 : 400, border: "1px solid #e0ddf5", borderRadius: 8, cursor: "pointer", background: selectedMonth === "" ? "#6366f1" : "#fff", color: selectedMonth === "" ? "#fff" : "#555", fontFamily: "inherit" }}
+            >30 יום</button>
+            <button
+              onClick={() => { setSelectedMonth("all"); loadData("all"); }}
+              style={{ padding: "5px 12px", fontSize: 12, fontWeight: selectedMonth === "all" ? 700 : 400, border: "1px solid #e0ddf5", borderRadius: 8, cursor: "pointer", background: selectedMonth === "all" ? "#6366f1" : "#fff", color: selectedMonth === "all" ? "#fff" : "#555", fontFamily: "inherit" }}
+            >הכל</button>
+            {data.available_months.map(m => {
+              const label = new Date(m + "-01").toLocaleDateString("he-IL", { month: "short", year: "numeric" });
+              return (
+                <button key={m}
+                  onClick={() => { setSelectedMonth(m); loadData(m); }}
+                  style={{ padding: "5px 12px", fontSize: 12, fontWeight: selectedMonth === m ? 700 : 400, border: "1px solid #e0ddf5", borderRadius: 8, cursor: "pointer", background: selectedMonth === m ? "#6366f1" : "#fff", color: selectedMonth === m ? "#fff" : "#555", fontFamily: "inherit" }}
+                >{label}</button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Chart */}
         <div style={{
@@ -103,7 +125,7 @@ export default function MarketerDashboard({ userEmail, onBack, endpoint, title, 
           boxShadow: "0 2px 12px rgba(139,123,168,0.08)",
         }}>
           <h3 style={{ fontSize: 15, fontWeight: 600, color: "#1a1a2e", margin: "0 0 16px" }}>
-            30 יום אחרונים
+            {selectedMonth === "all" ? "כל התקופות" : selectedMonth ? new Date(selectedMonth + "-01").toLocaleDateString("he-IL", { month: "long", year: "numeric" }) : "30 יום אחרונים"}
           </h3>
 
           {/* Legend */}

@@ -5290,8 +5290,12 @@ app.post("/admin/run-android-tester-nudges", async (_req, res) => {
 async function getMarketerDashboard(entryPoint: string, landingPage: string, month?: string, campaignStart?: string) {
   // Date range for daily breakdown
   let startDate: string, endDate: string;
-  if (month && /^\d{4}-\d{2}$/.test(month)) {
-    startDate = `${month}-01`;
+  if (month === "all") {
+    // All time — from campaign start or 2026-07-01 (project start) to today
+    startDate = campaignStart ? `'${campaignStart}'` : `'2026-07-01'`;
+    endDate = `CURRENT_DATE`;
+  } else if (month && /^\d{4}-\d{2}$/.test(month)) {
+    startDate = `'${month}-01'`;
     endDate = `(DATE '${month}-01' + INTERVAL '1 month' - INTERVAL '1 day')::date`;
   } else {
     startDate = `(CURRENT_DATE - INTERVAL '29 days')::date`;
