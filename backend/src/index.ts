@@ -1811,12 +1811,12 @@ app.get("/users/:id/match-history", requireUserAuth, async (req, res) => {
       [userId]
     );
 
-    // Get user's own photos (prefer 2nd photo like active match card does)
-    const myPhotos = await pgQueryAll<any>(
-      "SELECT filename FROM user_photos WHERE user_id = $1 ORDER BY is_primary DESC, created_at ASC LIMIT 2",
+    // Get user's own primary photo
+    const myPhoto = await pgQueryOne<any>(
+      "SELECT filename FROM user_photos WHERE user_id = $1 ORDER BY is_primary DESC, created_at ASC LIMIT 1",
       [userId]
     );
-    const myPhotoUrl = myPhotos.length > 1 ? `/uploads/${myPhotos[1].filename}` : myPhotos.length > 0 ? `/uploads/${myPhotos[0].filename}` : null;
+    const myPhotoUrl = myPhoto ? `/uploads/${myPhoto.filename}` : null;
 
     const result = [];
     for (const m of matches) {

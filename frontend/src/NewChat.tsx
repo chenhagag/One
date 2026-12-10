@@ -1049,8 +1049,8 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
               <span>דשבורד כניסות</span>
             </button>
           )}
-          {/* Match hub — shown when user has an active match */}
-          {activeMatchCard && (
+          {/* Match hub — shown when user has an active match (not past match card view) */}
+          {activeMatchCard && !activeMatchCard._fromPastMatch && (
             <button
               style={(screen === "match_hub" || (screen === "match_card" && !activeMatchCard?._fromPastMatch) || screen === "match_chat" || screen === "cancel_match") ? styles.sidebarItemActive : styles.sidebarItem}
               onClick={() => {
@@ -1438,7 +1438,7 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
           activeMatchCard ? (
             <MatchCard
               user={user}
-              onBack={() => setScreen(activeMatchCard._fromPastMatch ? "past_match_detail" : "match_hub")}
+              onBack={() => { setScreen(activeMatchCard._fromPastMatch ? "past_match_detail" : "match_hub"); if (activeMatchCard._fromPastMatch) setActiveMatchCard(prev => prev ? { ...prev, _fromPastMatch: false } : prev); }}
               matchData={{
                 person1: { name: activeMatchCard.my_name || user.first_name || "", photo: activeMatchCard.my_photo || "" },
                 person2: { name: activeMatchCard.partner_name || "", photo: activeMatchCard.partner_photo || "" },
