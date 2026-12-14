@@ -1,6 +1,6 @@
 # Mobile (Capacitor) Agent — Work Log
 
-## Latest: 2026-12-03/08 — Sign in with Apple (staging)
+## Latest: 2026-12-03/14 — Sign in with Apple (staging) + Push iOS (production)
 
 ### מה הוגדר
 - **Apple Developer**: Services ID `io.joinone.app.web` (Primary App ID `io.joinone.app`, Team `H3652VHKL4`). Domains: `auth.joinone.io` + `mzomxyoryhswqlrkuita.supabase.co`. Return URLs: `https://auth.joinone.io/auth/v1/callback` + `https://mzomxyoryhswqlrkuita.supabase.co/auth/v1/callback`. Key ID `QDWKJGYC5Q` (Sign in with Apple)
@@ -18,12 +18,16 @@ Supabase OAuth (PKCE) בתוך SFSafariViewController → Apple → `https://aut
 - `App.tsx`: deep link עם `error` ובלי `code` → הודעה במסך הכניסה; ביטול (cancel) → חזרה שקטה (קודם: שקט תמיד)
 
 ### נבדק בהצלחה
+- 2026-12-10: **Apple sign-in באפליקציית iOS הנייטיבית על אייפון פיזי** (iPhone 11, iOS 26.5.2) מול staging ✅ — חזרה לאפליקציה מחוברת
+- 2026-12-10: **session נשמר** אחרי סגירה מלאה של האפליקציה ופתיחה מחדש ✅
+- Build: development חתום, Team `H3652VHKL4` (CHEN HAGAG ZANDBERG), profile "iOS Team Provisioning Profile: io.joinone.app" (Xcode רשם את המכשיר אוטומטית). התקנה ראשונה — One לא היה מותקן קודם. אומת על המכשיר: WebView origin יחיד = `one-staging.up.railway.app`; אחרי הכניסה נשמרו מפתחות session (נבדקו שמות מפתחות בלבד, לא ערכים)
+- Build לאייפון מה-CLI: `xcodebuild ... -destination 'id=<UDID>' -allowProvisioningUpdates -allowProvisioningDeviceRegistration build` (בלי הדגל השני: "Device isn't registered"), ואז `xcrun devicectl device install app` / `process launch`. דורש Apple ID ב-Xcode → Settings → Accounts
 - 2026-12-08: **Apple sign-in באתר staging** (Safari באייפון של Chen; הקוד שהיה פרוס אז עוד הציג Apple ב-Safari) — הצליח. Apple החזירה ל-One **private relay email** (Hide My Email) — הכתובת עצמה לא נרשמת כאן
 - 2026-12-01: Google + Magic Link באפליקציה בסימולטור מול staging (חזרה לאפליקציה + session אחרי סגירה ופתיחה)
 - הסימולטור (2026-12-08): אומת מתוך ה-bundle המותקן — `server.url` = `https://one-staging.up.railway.app`, ו-WebsiteData origin = one-staging בלבד
 
 ### טרם נבדק
-- **Apple באפליקציית iOS הנייטיבית** — הסימולטור הסתבך; הבא: build חתום על אייפון פיזי מול staging (חזרה לאפליקציה, session אחרי סגירה/פתיחה, returning user, cancel). ב-2026-12-08 עדיין אין signing identity ב-Mac ואין מכשיר מחובר (צריך Apple ID ב-Xcode + Developer Mode)
+- Apple באפליקציה: returning user אחרי sign out, ביטול (cancel) והודעת השגיאה החדשה — טרם נבדקו
 - Google + Magic Link בווב אחרי שינוי מסך הכניסה (הקוד שלהם לא השתנה, אבל המסך משותף)
 - הודעת השגיאה החדשה של deep link
 
@@ -32,6 +36,56 @@ Supabase OAuth (PKCE) בתוך SFSafariViewController → Apple → `https://aut
 - Hide My Email → משתמש auth חדש. אימייל אמיתי שכבר קיים ב-Supabase (למשל חשבון Google/אדמין) → Supabase עשוי לקשר את Apple לחשבון הקיים
 - **DB אפליקטיבי נפרד**: 2026-12-08 `/api/cities` (קוד זהה ב-main וב-staging) מחזיר 68 ערים ב-staging מול 149 בפרודקשן → staging כותב ל-DB אחר. (staging חסר ערים — לבחור עיר קרובה בבדיקות)
 - תיקיית scratchpad מתנקה — build products של סימולטור עלולים להיעלם, לבנות מחדש
+
+### Email ל-Apple private relay (2026-12-10)
+- **DNS (Namecheap, `registrar-servers.com`)**: נוסף ע"י Chen TXT ב-`@`: `v=spf1 include:amazonses.com ~all` (אומת אצל Namecheap ו-1.1.1.1; Google/Quad9 עדיין cache בזמן הבדיקה). ללא שינוי: `google-site-verification`, `send.joinone.io` SPF, DKIM `resend._domainkey`, DMARC `p=none`. ל-`joinone.io` אין MX (גם `support@joinone.io` לא מקבל מייל)
+- שולחים בשם joinone.io: backend דרך Resend (`noreply@joinone.io`, 10 מקומות) + Supabase custom SMTP `smtp.resend.com` עם `noreply@joinone.io` (לפי Chen) → אותו SPF מכסה את שניהם
+- Apple Email Sources: `send.joinone.io` עבר SPF; `joinone.io` ו-`noreply@joinone.io` נכשלו לפני הרשומה. **סטטוס אחרי Reverify — טרם דווח**
+- מייל המערכת שנשלח שוב: **Resend = Delivered** ✅. **הגעה בפועל לתיבה האישית (דרך ההעברה של Apple) — טרם אומתה.** Magic Link ל-relay — טרם נבדק
+- (מהקוד, לא נבדק) `/auth/magic-link` מתיר redirect רק ל-joinone.io → Magic Link מ-staging צפוי להיכשל ב-"Invalid redirect URL"
+
+### אייקון + Splash (מוכן, לא committed)
+- AppIcon: הטבעת הרשמית (`Management/Dev Agents/Design/cut/logos/icon only.png` = `frontend/public/iconOnly.png` = אייקון Android) על לבן, 1024×1024 ללא alpha
+- Splash: היה ה-X הכחול של Capacitor. עכשיו טבעת קטנה במרכז על לבן, 2732×2732 ללא alpha (תואם ל-splash של Android). 3 הקבצים זהים כמו ב-template
+- נבנה בסימולטור: Assets.car מכיל AppIcon + Splash. נוצרו עם סקריפט Swift/CoreGraphics (אין PIL/ImageMagick ב-Mac)
+
+### Push ב-iOS (2026-12-10)
+- **2026-12-14 — בדיקת push ממוקדת בפרודקשן ✅** (iPhone 11, build development שמצביע על `https://joinone.io`, עם `GoogleService-Info.plist`; אומת ב-bundle לפני התקנה + WebView origin על המכשיר)
+  - **תצפיות כניסה בפרודקשן (Chen)**: אין כפתור "Continue with Apple" (צפוי — main בלי שינויי iOS). "Continue with Google" החזיר אותה לדף נחיתה; **לא ברור אם כניסת Google הושלמה בתוך האפליקציה**. על המכשיר אחרי הניסיון: רק מפתחות PKCE זמניים (`__cap_code_verifier_*`, `sb-auth-auth-token-code-verifier`), בלי session — כלומר האפליקציה עצמה לא קיבלה session מ-Google (סביר: ה-redirect ל-`https://joinone.io/auth/callback` נשאר בתוך SFSafariViewController)
+  - כניסה: אחר כך **קוד מייל (OTP) בתוך האפליקציה לחשבון הקיים של Chen בפרודקשן** (לא נוצר משתמש חדש) ✅
+  - על המכשיר (שמות מפתחות בלבד): `one_access_token` + `matchme_user_id` + `one_fcm_token` (142 תווים, פורמט FCM עם `:` → המרת APNs→FCM ב-AppDelegate עובדת). הרשאת התראות נשמרה מה-build של staging (אותו bundle) ולכן לא הופיע prompt אמיתי
+  - **שליחה מהאדמין בפרודקשן → התראת One הגיעה לאייפון כ-push ✅; לחיצה פתחה את האפליקציה ✅** (אין ניווט למסך ספציפי — לא ממומש). ללא צליל (תיקון `apns sound` רק ב-staging)
+  - בדיקת ערוץ בהיסטוריית ההתראות (📱 ולא 📧) — ממתין לאישור Chen
+  - **מצב לשחזור**: מצב ה-push לפני הבדיקה לא נרשם. ידוע: נוסף token iOS לחשבון, `push_notifications=TRUE`, `last_device=iphone`, `pwa_installed=false`. כל עוד ה-token קיים, התראות `notifyUser` לחשבון יוצאות כ-push במקום מייל. ביטול: Sign out באפליקציית iOS (מוחק רק את ה-token הזה) — לא דרך toggle ב-Settings (משפיע על כל ה-tokens)
+  - ה-build של staging הוחלף; נתוני ה-origin של staging נשארו בקונטיינר (לא בשימוש)
+- 2026-12-14: **APNs key** נוצר — Key ID `6HU9GR884D` (Sandbox & Production, Team scoped), ב-`~/one-apple-signin/AuthKey_6HU9GR884D.p8` (600) + גיבוי אצל Chen. **Firebase**: נוספה אפליקציית iOS `io.joinone.app` לפרויקט `one-loveagent` (sender `935032561373`), הועלה ה-APNs key. `GoogleService-Info.plist` מקומי ב-`frontend/ios/App/App/` (gitignored, BUNDLE_ID/PROJECT_ID אומתו). Chen אימתה: Android באותו פרויקט, ו-`project_id` של `FIREBASE_SERVICE_ACCOUNT` בפרודקשן = `one-loveagent`
+- 2026-12-14: סונכרן ל-staging `c75d8cd` (9 commits ממחשב אחר: admin downloads, marketer dashboard, קישור Google Play ל-Android web בלבד, מייל לאדמין על feedback) — בלי חפיפה לעבודת iOS. main עדיין בלי שינויי iOS. APNs key טרם נוצר
+- **בלי `GoogleService-Info.plist` אין push**: `AppDelegate` לא מגדיר Firebase → ה-APNs token מדווח כ-registrationError → אין FCM token ב-backend
+- הוכן: build phase "Copy GoogleService-Info.plist (if present)" ב-`project.pbxproj` (מעתיק רק אם הקובץ קיים, אחרת warning). `GoogleService-Info.plist` ב-`.gitignore` (כמו `google-services.json` של Android, שגם לא נמצא על ה-Mac הזה)
+- backend: `firebase-admin` עם `FIREBASE_SERVICE_ACCOUNT` (env), `sendEachForMulticast` עם `apns.payload.aps.sound=default` (רק ב-staging, לא ב-main). טוקנים ב-`fcm_tokens` (`/push/register`) + `users.push_notifications=TRUE`
+- שליחה ממוקדת קיימת: `POST /admin/users/:id/send-notification` עם `push_only` → `sendPushOnly` למשתמש אחד
+- **guard**: `notifyUser` + `sendPushOnly` מחזירים `blocked_non_production` כש-`NODE_ENV!=production` או `STAGING_URL`. מוגנים דרכו: nudges (user×3, message×2, rating, photo, androidTester עם `force`), התראות אירועים (7 ב-notifications.ts), admin send/photo-reminder/survey3. **לא מוגנים**: welcome email ו-routes שקוראים ל-Resend ישירות. החלטה: לא להסיר; אם צריך push ב-staging — allowlist של user ids ב-env
+
+### ממצא: פרודקשן לא כולל את שינויי iOS
+- `origin/main` ובנדל חי של joinone.io: אין `io.joinone.app://auth/callback`, אין כפתור Apple, AASA עם `TEAM_ID` (2026-12-10). main מתוחזק ב-cherry-pick (14 commits ב-staging לא ב-main, 21 ב-main לא ב-staging, חלקם אותם שינויים ב-hash אחר)
+- משמע: build שמצביע על פרודקשן → Google/Apple נתקעים בדפדפן; רק כניסה בקוד מייל (OTP) עובדת. Magic Link לא יפתח את האפליקציה (AASA)
+
+### פרויקט iOS — נבדק
+- `TARGETED_DEVICE_FAMILY = "1,2"` (גם iPad → צריך צילומי iPad + בדיקה, או להגביל ל-iPhone), `MARKETING_VERSION 1.0` / build 1, אין `ITSAppUsesNonExemptEncryption` ב-Info.plist, אין `PrivacyInfo.xcprivacy` ברמת האפליקציה
+
+### הכנה לפרודקשן — סקירה (2026-12-14, לא בוצע)
+- שינויי iOS לכניסה = `4a3ee11` + `c277ed1` (שניהם לא ב-main; dry-run cherry-pick על `origin/main` ב-worktree זמני: **שניהם נקיים, בלי קונפליקטים**, 37 קבצים)
+- קבצי runtime: `backend/src/index.ts` (Content-Type JSON ל-AASA), `backend/src/notifications.ts` (`apns.sound`), `frontend/public/.well-known/apple-app-site-association` (TEAM_ID→H3652VHKL4), `frontend/src/lib/platform.ts`, `App.tsx`, `AuthScreen.tsx`, `frontend/package.json`(+lock, `@capacitor/ios`). השאר: פרויקט iOS, docs, worklogs, סקריפט secret
+- **לבדוק לפני deploy**: AASA עם `paths: ["*"]` — באייפונים עם האפליקציה, כל לינק joinone.io שנלחץ מאפליקציה אחרת (מייל/WhatsApp/Instagram) ייפתח באפליקציה, כולל unsubscribe ודפי נחיתה, וה-listener מטפל רק ב-`/auth/callback`
+- מחיקת חשבון היום: `DELETE /users/:id/account` → `deleted_users` + `deleteAllUserData`. **לא** מוחק את המשתמש ב-Supabase Auth (משותף staging/prod) ו**לא** עושה revoke ל-Apple
+
+### הוכן מקומית (2026-12-14, לא committed / לא deployed)
+- **אייקון**: הטבעת חתוכה לגבולות האמיתיים שלה (במקור 79% מהתמונה) ומוגדלת ל-78% מהאייקון (במקום ~68%). 1024×1024 ללא alpha. נשמר ב-stage
+- **AASA**: `components: []` — אף נתיב באתר לא נפתח באפליקציה (OAuth חוזר ב-`io.joinone.app://`; כפתור Magic Link לא מחובר ב-UI — `handleMagicLink` לא נקרא; כניסה במייל = קוד 6 ספרות). `webcredentials` נשאר
+- **Apple revoke**: `backend/src/appleSignIn.ts` (חדש) + `apple_signin_tokens` ב-schema + לכידה ב-`/auth/exchange-code` (רק כש-`provider: "apple"` מהקליינט ול-Supabase user יש זהות apple) + revoke בתחילת `deleteAllUserData` (self + admin). no-op בלי `APPLE_SIWA_TEAM_ID/KEY_ID/CLIENT_ID/PRIVATE_KEY` + `APPLE_TOKEN_ENC_KEY`
+- **ממצא**: `appleid.apple.com/auth/revoke` מחזיר 200 גם ל-client/token מזויפים → לפני revoke מאמתים ב-`/auth/token` (refresh). גם שם client מזויף + token מזויף מחזיר `invalid_grant` (לא `invalid_client`) → במקרה כזה ה-token נשמר לניסיון חוזר. הוכחה סופית: One נעלם מ-"Sign in with Apple" של ה-Apple ID
+- בדיקות מקומיות: tsc backend ✅, vite build ✅, round-trip הצפנה + דחיית ciphertext משובש ✅, client secret ES256 עם מפתח זמני ✅
+- **אומת 2026-12-14**: Supabase **מחזיר `provider_refresh_token`** ב-PKCE exchange של Apple (סקריפט מקומי, כניסה עם חשבון הבדיקה הקיים של Chen דרך `http://localhost:3000/auth/callback`; הודפסו רק present/length/שמות שדות). HTTP 200, provider=apple, email=relay. ה-session הזמני נסגר (`logout?scope=local` → 204). לא נקרא backend של One, לא נמחק/בוטל דבר
 
 ### לפני פרודקשן
 - Revoke לטוקן Apple במחיקת חשבון (App Store 5.1.1(v)) — לא קיים; דורש את המפתח כ-env var ב-backend, לא בגיט
