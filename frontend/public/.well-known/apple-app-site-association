@@ -1,10 +1,9 @@
 {
   "applinks": {
-    "apps": [],
     "details": [
       {
         "appIDs": ["H3652VHKL4.io.joinone.app"],
-        "paths": ["*"]
+        "components": []
       }
     ]
   },

@@ -29,6 +29,7 @@ import {
   withTransaction,
 } from "./db.pg";
 import { analyzeAnswer } from "./openai";
+import { captureAppleRefreshToken, revokeAppleForSupabaseUid } from "./appleSignIn";
 import { runStage1 } from "./matchStage1";
 import { updateCognitiveScore } from "./cognitiveScore";
 import { runStage2, runMatchmaking, rescoreExistingCandidates } from "./matchStage2";
@@ -443,7 +444,7 @@ app.post("/auth/magic-link", authLimiter, async (req, res) => {
 // ════════════════════════════════════════════════════════════════
 
 app.post("/auth/exchange-code", authLimiter, async (req, res) => {
-  const { code, codeVerifier } = req.body;
+  const { code, codeVerifier, provider } = req.body;
   if (!code) return res.status(400).json({ error: "code is required" });
 
   const supabaseUrl = process.env.SUPABASE_URL;
@@ -471,6 +472,9 @@ app.post("/auth/exchange-code", authLimiter, async (req, res) => {
     const data = await response.json().catch(() => ({}));
 
     if (response.ok && data.access_token) {
+      // Sign in with Apple: keep the Apple refresh token (encrypted) so account deletion can revoke it.
+      // No-op unless provider === "apple" and the APPLE_SIWA_* env vars are configured. Never throws.
+      await captureAppleRefreshToken(data, typeof provider === "string" ? provider : undefined);
       return res.json({
         access_token: data.access_token,
         refresh_token: data.refresh_token,
@@ -2020,6 +2024,14 @@ app.get("/users/:id/conversation-history", requireUserAuth, async (req, res) => 
  * Order matters: child tables first, then parent tables, then users.
  */
 async function deleteAllUserData(userId: number): Promise<void> {
+  // Sign in with Apple (App Store 5.1.1(v)): revoke the user's Apple token before deleting the account.
+  // Best effort — never blocks deletion. No-op unless APPLE_SIWA_* env vars are set and a token was stored.
+  const uidRow = await pgQueryOne<{ supabase_uid: string | null }>("SELECT supabase_uid FROM users WHERE id = $1", [userId]);
+  const appleRevoke = await revokeAppleForSupabaseUid(uidRow?.supabase_uid);
+  if (appleRevoke.status !== "not_configured") {
+    console.log(`[delete-account] user=${userId} apple_revoke=${JSON.stringify(appleRevoke)}`);
+  }
+
   const matchIds = `(SELECT id FROM matches WHERE user1_id = $1 OR user2_id = $1)`;
   // Nullify references to this user in OTHER users' matches (blocked_by, sent_for_rating_to, cancelled_by)
   const nullify: [string, string][] = [

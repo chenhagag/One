@@ -1284,6 +1284,17 @@ export async function createSchemaPg(pool: Pool): Promise<void> {
     CREATE INDEX IF NOT EXISTS idx_fcm_tokens_user ON fcm_tokens(user_id);
   `);
 
+  // ── Sign in with Apple: encrypted Apple refresh tokens, revoked on account deletion (App Store 5.1.1(v)) ──
+  // Keyed by Supabase user id (Supabase Auth is shared by staging + production; this table is per environment).
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS apple_signin_tokens (
+      supabase_uid       TEXT PRIMARY KEY,
+      refresh_token_enc  TEXT NOT NULL,
+      created_at         TIMESTAMPTZ DEFAULT NOW(),
+      updated_at         TIMESTAMPTZ DEFAULT NOW()
+    );
+  `);
+
   // ── Notification log (push + email) ──
   await pool.query(`
     CREATE TABLE IF NOT EXISTS notification_log (

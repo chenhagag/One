@@ -64,6 +64,8 @@ export default function AuthScreen({ onOtpSuccess, notice, entryPoint, onEntryPo
       if (oauthError) { setError(`Sign-in failed: ${oauthError.message}`); setLoading(null); return; }
       if (data?.url) {
         if (isNativeApp()) {
+          // Which provider started this sign-in (lets the server keep Apple's token for revocation on account deletion)
+          localStorage.setItem("__oauth_provider", provider);
           // Save PKCE code verifier before opening browser (Capacitor may lose it)
           const keys = Object.keys(localStorage);
           const verifierKey = keys.find(k => k.includes("code-verifier"));
