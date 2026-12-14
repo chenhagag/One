@@ -3504,19 +3504,18 @@ ${footer}`)
       {/* Matches */}
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
         <SectionHeading title={`Matches (${matches.length})`} />
-        {matches.filter((m: any) => ["potential_match", "expanded_potential_match", "waiting_for_photo", "waiting_for_response", "waiting_first_rating", "waiting_second_rating", "approved_by_both", "pre_match"].includes(m.status)).length > 0 && (
+        {matches.filter((m: any) => (m.status === "potential_match" || m.status === "expanded_potential_match") && !m.this_user_locked && !m.other_user_locked).length > 0 && (
           <button
             style={{ padding: "3px 10px", fontSize: 11, cursor: "pointer", background: "#e0f2fe", border: "1px solid #7dd3fc", borderRadius: 4, fontWeight: 600, color: "#0369a1", marginBottom: 8 }}
             onClick={async () => {
-              const activeStatuses = ["potential_match", "expanded_potential_match", "waiting_for_photo", "waiting_for_response", "waiting_first_rating", "waiting_second_rating", "approved_by_both", "pre_match"];
-              const activeMatches = matches.filter((m: any) => activeStatuses.includes(m.status));
-              const otherIds = [...new Set(activeMatches.map((m: any) => m.other_id as number))];
+              const onTheTableMatches = matches.filter((m: any) => (m.status === "potential_match" || m.status === "expanded_potential_match") && !m.this_user_locked && !m.other_user_locked);
+              const otherIds = [...new Set(onTheTableMatches.map((m: any) => m.other_id as number))];
               const allIds = [userId, ...otherIds];
               for (const uid of allIds) {
                 try {
                   const [tRes, uRes] = await Promise.all([
                     apiFetch(`/admin/users/${uid}/full-transcript`).then(r => r.json()),
-                    apiFetch(`/admin/users/${uid}`).then(r => r.json()),
+                    apiFetch(`/admin/users/${uid}/full`).then(r => r.json()),
                   ]);
                   const u = uRes?.user || {};
                   const name = u.first_name || `user_${uid}`;
@@ -3541,7 +3540,7 @@ ${footer}`)
                 } catch { alert(`שגיאה בהורדת שיחות user ${uid}`); }
               }
             }}
-          >📥 הורד שיחות שלה + כל המועמדות</button>
+          >📥 הורד שיחות שלה + מועמדות על הפרק</button>
         )}
       </div>
       {matches.length > 0 ? (
