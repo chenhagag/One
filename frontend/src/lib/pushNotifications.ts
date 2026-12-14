@@ -196,6 +196,8 @@ export async function unregisterPush(): Promise<void> {
   try {
     await PushNotifications.removeAllListeners();
   } catch {}
+  // Listeners are gone — let the next registration (sign-in in the same app session) add them again
+  listenersAdded = false;
 }
 
 /** Helper: send permission status to backend */
