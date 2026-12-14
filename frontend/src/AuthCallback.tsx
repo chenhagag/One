@@ -109,6 +109,9 @@ export default function AuthCallback({ onSuccess, onError, deepLinkCode }: AuthC
       }
       localStorage.removeItem("__cap_code_verifier_key");
       localStorage.removeItem("__cap_code_verifier_val");
+      // Provider that started a native OAuth sign-in (set in AuthScreen) — sent to the server code exchange only
+      const oauthProvider = localStorage.getItem("__oauth_provider") || undefined;
+      localStorage.removeItem("__oauth_provider");
       const hashRefreshToken = hashParams.get("refresh_token");
 
       // Strategy 1: Hash fragment token (implicit flow)
@@ -131,7 +134,7 @@ export default function AuthCallback({ onSuccess, onError, deepLinkCode }: AuthC
           const res = await fetch(`${getApiBaseUrl()}/auth/exchange-code`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ code, codeVerifier: verifierVal }),
+            body: JSON.stringify({ code, codeVerifier: verifierVal, provider: oauthProvider }),
           });
           const data = await res.json();
           if (res.ok && data.access_token) {
