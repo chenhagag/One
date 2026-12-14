@@ -6271,6 +6271,24 @@ app.post("/report-bug", optionalAuth, async (req, res) => {
       [user_id || null, report_text.trim()]
     );
     console.log(`[bug] Report #${report.id} from user ${user_id || "anon"}: ${report_text.slice(0, 80)}`);
+
+    // Notify admin by email
+    if (resend) {
+      const userName = user_id
+        ? (await pgQueryOne<{ first_name: string }>("SELECT first_name FROM users WHERE id = $1", [user_id]))?.first_name || `user #${user_id}`
+        : "אנונימי";
+      resend.emails.send({
+        from: "One <noreply@joinone.io>",
+        to: "chen.hagag@gmail.com",
+        subject: `📝 תגובה חדשה לסקר — ${userName}`,
+        html: `<div dir="rtl" style="font-family:sans-serif;max-width:500px;margin:0 auto;padding:24px;line-height:1.8">
+          <h3 style="margin:0 0 12px">תגובה חדשה לסקר</h3>
+          <p><strong>משתמש/ת:</strong> ${userName}${user_id ? ` (#${user_id})` : ""}</p>
+          <p style="background:#f8f9fa;padding:12px;border-radius:8px;white-space:pre-wrap">${report_text.trim()}</p>
+        </div>`,
+      }).catch((err: any) => console.error("[bug] Admin email failed:", err.message));
+    }
+
     return res.json({ success: true, report_id: report.id });
   } catch (err: any) {
     console.error("[bug] Failed to save report:", err.message);

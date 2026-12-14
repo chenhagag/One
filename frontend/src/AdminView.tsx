@@ -3504,45 +3504,43 @@ ${footer}`)
       {/* Matches */}
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
         <SectionHeading title={`Matches (${matches.length})`} />
-        {matches.filter((m: any) => ["potential_match", "expanded_potential_match", "waiting_for_photo", "waiting_for_response", "waiting_first_rating", "waiting_second_rating", "approved_by_both", "pre_match"].includes(m.status)).length > 0 && (
+        {matches.filter((m: any) => (m.status === "potential_match" || m.status === "expanded_potential_match") && !m.this_user_locked && !m.other_user_locked).length > 0 && (
           <button
             style={{ padding: "3px 10px", fontSize: 11, cursor: "pointer", background: "#e0f2fe", border: "1px solid #7dd3fc", borderRadius: 4, fontWeight: 600, color: "#0369a1", marginBottom: 8 }}
             onClick={async () => {
-              const activeStatuses = ["potential_match", "expanded_potential_match", "waiting_for_photo", "waiting_for_response", "waiting_first_rating", "waiting_second_rating", "approved_by_both", "pre_match"];
-              const activeMatches = matches.filter((m: any) => activeStatuses.includes(m.status));
-              const otherIds = activeMatches.map((m: any) => m.other_id);
-              const allIds = [userId, ...new Set(otherIds)];
-              const user = data?.user;
-              const parts: string[] = [];
+              const onTheTableMatches = matches.filter((m: any) => (m.status === "potential_match" || m.status === "expanded_potential_match") && !m.this_user_locked && !m.other_user_locked);
+              const otherIds = [...new Set(onTheTableMatches.map((m: any) => m.other_id as number))];
+              const allIds = [userId, ...otherIds];
               for (const uid of allIds) {
                 try {
-                  const r = await apiFetch(`/admin/users/${uid}/full-transcript`);
-                  const td = await r.json();
-                  const uInfo = uid === userId ? user : (await apiFetch(`/admin/users/${uid}`).then(r2 => r2.json()))?.user;
-                  const name = uInfo?.first_name || `user_${uid}`;
+                  const [tRes, uRes] = await Promise.all([
+                    apiFetch(`/admin/users/${uid}/full-transcript`).then(r => r.json()),
+                    apiFetch(`/admin/users/${uid}/full`).then(r => r.json()),
+                  ]);
+                  const u = uRes?.user || {};
+                  const name = u.first_name || `user_${uid}`;
                   const headerParts = [`שם: ${name}`];
-                  if (uInfo?.age) headerParts.push(`גיל: ${uInfo.age}`);
-                  if (uInfo?.city) headerParts.push(`עיר: ${uInfo.city}`);
-                  if (uInfo?.desired_age_min || uInfo?.desired_age_max) headerParts.push(`טווח גילאים: ${uInfo.desired_age_min || "?"}-${uInfo.desired_age_max || "?"}${uInfo?.age_flexibility ? ` (${uInfo.age_flexibility})` : ""}`);
-                  if (uInfo?.desired_location_range) headerParts.push(`טווח מיקום: ${uInfo.desired_location_range}`);
+                  if (u.age) headerParts.push(`גיל: ${u.age}`);
+                  if (u.city) headerParts.push(`עיר: ${u.city}`);
+                  if (u.desired_age_min || u.desired_age_max) headerParts.push(`טווח גילאים: ${u.desired_age_min || "?"}-${u.desired_age_max || "?"}${u.age_flexibility ? ` (${u.age_flexibility})` : ""}`);
+                  if (u.desired_location_range) headerParts.push(`טווח מיקום: ${u.desired_location_range}`);
                   const header = headerParts.join(" | ") + "\n" + "=".repeat(60) + "\n\n";
-                  const lines = (td.messages || []).map((m: any) => {
+                  const lines = (tRes.messages || []).map((m: any) => {
                     const time = m.timestamp ? new Date(m.timestamp).toLocaleString("he-IL") : "";
                     const channel = m.chat_type || "";
                     const role = m.role === "user" ? name : "One";
                     return `[${time}] [${channel}] ${role}: ${m.content}`;
                   });
-                  parts.push(header + lines.join("\n\n"));
-                } catch { parts.push(`[שגיאה בהורדת שיחות user ${uid}]`); }
+                  const blob = new Blob([header + lines.join("\n\n")], { type: "text/plain;charset=utf-8" });
+                  const a = document.createElement("a");
+                  a.href = URL.createObjectURL(blob);
+                  a.download = `${name}-transcript.txt`;
+                  a.click();
+                  URL.revokeObjectURL(a.href);
+                } catch { alert(`שגיאה בהורדת שיחות user ${uid}`); }
               }
-              const blob = new Blob([parts.join("\n\n" + "━".repeat(80) + "\n\n")], { type: "text/plain;charset=utf-8" });
-              const a = document.createElement("a");
-              a.href = URL.createObjectURL(blob);
-              a.download = `${user?.first_name || "user"}-and-candidates.txt`;
-              a.click();
-              URL.revokeObjectURL(a.href);
             }}
-          >📥 הורד שיחות שלה + כל המועמדות</button>
+          >📥 הורד שיחות שלה + מועמדות על הפרק</button>
         )}
       </div>
       {matches.length > 0 ? (
