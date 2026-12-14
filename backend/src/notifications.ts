@@ -415,13 +415,38 @@ export async function unregisterToken(token: string): Promise<void> {
 }
 
 /**
- * Update permission status for all tokens of a user.
- * Called when frontend detects permission change (e.g. user revoked in Android settings).
+ * Sync a device's notification permission (called on app resume / when a request is refused).
+ *
+ * With `token` (current app): only THAT device's token is updated, so a device that was never asked or has
+ * notifications off doesn't switch push off for the user's other devices. users.push_notifications becomes
+ * TRUE on grant, and FALSE only when no granted device is left — so notifyUser falls back to email
+ * exactly when no device can actually show the notification.
+ *
+ * Without `token` (old cached frontend): previous behaviour — all of the user's tokens.
  */
 export async function syncPermissionStatus(
   userId: number,
-  permissionStatus: string
+  permissionStatus: string,
+  token?: string
 ): Promise<void> {
+  if (token) {
+    await pgQueryAll(
+      "UPDATE fcm_tokens SET permission_status = $1 WHERE user_id = $2 AND token = $3",
+      [permissionStatus, userId, token]
+    );
+    if (permissionStatus === "granted") {
+      await pgQueryAll("UPDATE users SET push_notifications = TRUE WHERE id = $1", [userId]);
+    } else {
+      await pgQueryAll(
+        `UPDATE users SET push_notifications = FALSE
+         WHERE id = $1
+           AND NOT EXISTS (SELECT 1 FROM fcm_tokens WHERE user_id = $1 AND permission_status = 'granted')`,
+        [userId]
+      );
+    }
+    return;
+  }
+
   await pgQueryAll(
     "UPDATE fcm_tokens SET permission_status = $1 WHERE user_id = $2",
     [permissionStatus, userId]
