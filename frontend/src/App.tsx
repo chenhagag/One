@@ -601,13 +601,18 @@ export default function App() {
     } else {
       localStorage.setItem("one_entry_point", "forwomen");
     }
-    unregisterPush().catch(() => {});
-    supabase?.auth.signOut().catch(() => {});
-    clearSession();
-    clearSupabaseTokens();
-    setUser(null);
-    setAnalysis(null);
-    setView("auth");
+    // Remove this device's push token while the session is still valid: the unregister request needs the
+    // auth token cleared below (before, it raced ahead, got a 401 and the server kept the token).
+    // Bounded so sign-out never waits more than 3s (e.g. offline). Resolves immediately on web.
+    const pushCleanup = unregisterPush().catch(() => {});
+    Promise.race([pushCleanup, new Promise(resolve => setTimeout(resolve, 3000))]).then(() => {
+      supabase?.auth.signOut().catch(() => {});
+      clearSession();
+      clearSupabaseTokens();
+      setUser(null);
+      setAnalysis(null);
+      setView("auth");
+    });
   }
 
   // ── OAuth callback handlers ───────────────────────────────────
