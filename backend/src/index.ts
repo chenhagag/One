@@ -4599,12 +4599,13 @@ app.post("/push/unregister", requireUserAuth, async (req: any, res) => {
 // POST /push/sync-permission — Sync notification permission status from device
 app.post("/push/sync-permission", requireUserAuth, async (req: any, res) => {
   const userId = req.userId as number;
-  const { permission_status } = req.body;
+  const { permission_status, token } = req.body;
 
   if (!permission_status) return res.status(400).json({ error: "permission_status is required" });
 
   try {
-    await syncPermissionStatus(userId, permission_status);
+    // token = this device's FCM token (current app) → only that device is updated; see syncPermissionStatus
+    await syncPermissionStatus(userId, permission_status, typeof token === "string" && token.trim() ? token.trim() : undefined);
     return res.json({ success: true });
   } catch (err: any) {
     console.error(`[push] Sync permission error for user ${userId}:`, err.message);

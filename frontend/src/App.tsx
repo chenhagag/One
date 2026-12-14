@@ -21,7 +21,7 @@ import { saveSupabaseTokens, clearSupabaseTokens, initErrorReporting } from "./l
 import { isNativeApp, getApiBaseUrl, getPlatform } from "./lib/platform";
 import { Browser } from "@capacitor/browser";
 import { trackPage } from "./lib/trackPage";
-import { initPushNotifications, syncPushPermission, unregisterPush } from "./lib/pushNotifications";
+import { registerPushIfGranted, syncPushPermission, unregisterPush } from "./lib/pushNotifications";
 import { App as CapApp } from "@capacitor/app";
 
 type View =
@@ -456,7 +456,7 @@ export default function App() {
                 }
                 setAutoLoginDone(true);
                 // Register for push notifications (native app only, non-blocking)
-                initPushNotifications().catch(() => {});
+                registerPushIfGranted().catch(() => {}); // never asks — the first request is One's own prompt (NewChat)
                 return;
               }
             } catch {
@@ -617,7 +617,7 @@ export default function App() {
     saveSession(u);
     setUser(u);
     // Register for push notifications (native app only, non-blocking)
-    initPushNotifications().catch(() => {});
+    registerPushIfGranted().catch(() => {}); // never asks — the first request is One's own prompt (NewChat)
     if (pendingMemeDash) {
       setView("meme_dashboard");
     } else if (pendingAdiDash) {

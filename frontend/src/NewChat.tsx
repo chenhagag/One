@@ -6,8 +6,10 @@ import MatchChat from "./MatchChat";
 import MatchCardConsentScreen from "./MatchCardConsentScreen";
 import { trackPage } from "./lib/trackPage";
 import { apiFetch } from "./lib/api";
-import { isNativeApp } from "./lib/platform";
-import { initPushNotifications } from "./lib/pushNotifications";
+import { isNativeApp, getPlatform } from "./lib/platform";
+import { initPushNotifications, registerPushIfGranted, getPushDeviceState, hasLocalPushToken } from "./lib/pushNotifications";
+import type { PushDeviceState } from "./lib/pushNotifications";
+import { App as CapApp } from "@capacitor/app";
 import type { User } from "./App";
 
 interface Message {
@@ -466,8 +468,14 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
   const [nudgeFreeText, setNudgeFreeText] = useState("");
   const [nudgeSubmitting, setNudgeSubmitting] = useState(false);
   const [nudgeConfirmationType, setNudgeConfirmationType] = useState<"unseen" | "help" | "chat_only" | "not_interested" | "not_available" | "moved_offline" | null>(null);
-  const [showPushPrompt, setShowPushPrompt] = useState(false);
+  // This device's real notification permission (native app only); null = not checked yet → nothing shown
+  const [pushDeviceState, setPushDeviceState] = useState<PushDeviceState | null>(null);
+  const [permRecheck, setPermRecheck] = useState(0); // bumped when the app returns to the foreground
+  // True once /new-chat/status has returned — banners that depend on it wait for it (prevents a ~1s flash)
+  const [statusLoaded, setStatusLoaded] = useState(false);
   const [pushPromptDismissed, setPushPromptDismissed] = useState<boolean>(() => localStorage.getItem(`push_prompt_done_${user.id}`) === "true");
+  // One's own explanation + "Yes" — only while the OS has never been asked on this device, until the user chooses
+  const showPushPrompt = pushDeviceState === "prompt" && !pushPromptDismissed;
   const [noChannelsDismissed, setNoChannelsDismissed] = useState<boolean>(() => localStorage.getItem(`no_channels_dismissed_${user.id}`) === "true");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const loadGenRef = useRef(0); // Generation counter to prevent stale loadRecommendations responses
@@ -494,6 +502,7 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
       .then(data => {
         if (gen !== loadGenRef.current) return; // Stale response — newer request in flight
         if (data.has_cognitive !== undefined) {
+          setStatusLoaded(true);
           setRecommendations({
             has_cognitive: data.has_cognitive,
             has_taste_info: data.has_taste_info,
@@ -583,14 +592,37 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
   useEffect(() => { loadRecommendations(); }, [user.id]);
   useEffect(() => { if (screen === "home") loadRecommendations(); }, [screen]);
 
-  // Show push notification prompt for native app users who haven't been asked yet
+  // Push banners (native app) are decided by THIS device's real permission — not the account-level
+  // push_notifications flag (not loaded yet on first render, which caused a ~1s flash):
+  //   prompt  → One's explanation + "Yes" (only that button asks the OS — App.tsx never asks on its own)
+  //   granted → no prompt; register this device quietly if it has no token yet
+  //   denied  → persistent "notifications are off on this device" guidance (no "Yes" — the OS won't ask again)
   useEffect(() => {
-    if (screen === "home" && isNativeApp() && !pushPromptDismissed && !recommendations.push_notifications) {
-      setShowPushPrompt(true);
-    } else {
-      setShowPushPrompt(false);
+    if (screen !== "home" || !isNativeApp()) {
+      setPushDeviceState(null);
+      return;
     }
-  }, [screen, pushPromptDismissed, recommendations.push_notifications]);
+    let cancelled = false;
+    getPushDeviceState().then(state => {
+      if (cancelled) return;
+      setPushDeviceState(state);
+      if (state === "granted") {
+        if (!hasLocalPushToken()) registerPushIfGranted().catch(() => {});
+        try { localStorage.setItem(`push_prompt_done_${user.id}`, "true"); } catch {}
+        setPushPromptDismissed(true);
+      }
+    });
+    return () => { cancelled = true; };
+  }, [screen, permRecheck]);
+
+  // Re-check permission when the user returns to the app (e.g. after enabling notifications in system settings)
+  useEffect(() => {
+    if (!isNativeApp()) return;
+    const listener = CapApp.addListener("appStateChange", ({ isActive }) => {
+      if (isActive) setPermRecheck(n => n + 1);
+    });
+    return () => { listener.then(l => l.remove()); };
+  }, []);
   useEffect(() => {
     if (screen === "past_matches") {
       setPastMatchesLoading(true);
@@ -2264,11 +2296,41 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
                 </div>
               )}
 
-              {/* Unified notification banner — push prompt (native app) OR no-channels warning */}
+              {/* Notifications are turned off for One on THIS device (OS permission denied) — persistent, no dismiss.
+                  Rechecked whenever the app returns to the foreground, so it disappears once enabled. */}
+              {screen === "home" && pushDeviceState === "denied" && (
+                <div style={{ padding: "0 24px 12px", maxWidth: 500, margin: "0 auto" }}>
+                  <div style={{ background: "#fff7ed", borderRadius: 14, padding: "16px 20px", border: "1px solid #fdba74", textAlign: "right" }}>
+                    <p style={{ fontSize: 14, fontWeight: 600, color: "#9a3412", margin: "0 0 6px", lineHeight: 1.7 }}>
+                      🔕 ההתראות של One כבויות במכשיר הזה
+                    </p>
+                    <p style={{ fontSize: 13, color: "#9a3412", margin: "0 0 12px", lineHeight: 1.6 }}>
+                      כדי לא לפספס התאמה חדשה או הודעה, כדאי להפעיל התראות ל-One בהגדרות הטלפון.
+                      {recommendations.email_updates && !recommendations.push_notifications ? " בינתיים עדכונים חשובים יישלחו במייל." : ""}
+                    </p>
+                    {getPlatform() === "ios" ? (
+                      <div style={{ display: "flex", justifyContent: "center" }}>
+                        <button
+                          onClick={() => { window.location.href = "app-settings:"; }}
+                          style={{ padding: "8px 22px", fontSize: 13, fontWeight: 600, background: "#ea580c", color: "#fff", border: "none", borderRadius: 10, cursor: "pointer", fontFamily: "inherit" }}
+                        >
+                          פתיחת ההגדרות של One
+                        </button>
+                      </div>
+                    ) : (
+                      <p style={{ fontSize: 13, color: "#7c2d12", margin: 0, lineHeight: 1.7, fontWeight: 500 }}>
+                        הגדרות הטלפון ← אפליקציות ← One ← התראות ← להפעיל
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Unified notification banner — push prompt (native app, never asked on this device) OR no-channels warning */}
               {screen === "home" && (() => {
                 const hasAnyChannel = recommendations.push_notifications || recommendations.email_updates || recommendations.whatsapp_updates;
-                const showPush = showPushPrompt; // native app, first time, push not yet enabled
-                const showNoChannels = !hasAnyChannel && !showPush && !noChannelsDismissed;
+                const showPush = showPushPrompt;
+                const showNoChannels = statusLoaded && !hasAnyChannel && !showPush && !noChannelsDismissed && pushDeviceState !== "denied";
                 if (!showPush && !showNoChannels) return null;
 
                 return (
@@ -2288,12 +2350,15 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
                         {showPush && (
                           <button
                             onClick={async () => {
-                              setShowPushPrompt(false);
-                              localStorage.setItem(`push_prompt_done_${user.id}`, "true");
-                              setPushPromptDismissed(true);
                               setNoChannelsDismissed(true);
                               localStorage.setItem(`no_channels_dismissed_${user.id}`, "true");
-                              await initPushNotifications();
+                              // Only an explicit tap reaches the OS permission dialog (App.tsx's automatic calls never ask)
+                              const state = await initPushNotifications();
+                              setPushDeviceState(state); // denied → the settings guidance replaces this prompt
+                              if (state !== "prompt") {
+                                localStorage.setItem(`push_prompt_done_${user.id}`, "true");
+                                setPushPromptDismissed(true);
+                              }
                               loadRecommendations();
                             }}
                             style={{ padding: "8px 22px", fontSize: 13, fontWeight: 600, background: "#6366f1", color: "#fff", border: "none", borderRadius: 10, cursor: "pointer", fontFamily: "inherit" }}
@@ -2304,7 +2369,6 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
                         <button
                           onClick={() => {
                             if (showPush) {
-                              setShowPushPrompt(false);
                               localStorage.setItem(`push_prompt_done_${user.id}`, "true");
                               setPushPromptDismissed(true);
                             }
@@ -2320,7 +2384,6 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
                               localStorage.setItem(`push_prompt_done_${user.id}`, "true");
                               setPushPromptDismissed(true);
                             }
-                            setShowPushPrompt(false);
                             setNoChannelsDismissed(true);
                             localStorage.setItem(`no_channels_dismissed_${user.id}`, "true");
                           }}
