@@ -22,9 +22,18 @@
 
 ---
 
-## Latest Session: 2026-11-30/12-08 (iOS App + Sign in with Apple — Mac חדש)
+## Latest Session: 2026-11-30/12-14 (iOS App + Sign in with Apple + Push — Mac חדש)
 
-**סטטוס (2026-12-08): iOS על staging. Google+Magic Link בסימולטור ✅. Sign in with Apple הוגדר (Apple Developer + Supabase) ונבדק בהצלחה באתר staging באייפון (private relay) ✅. טרם נבדק: Apple באפליקציה הנייטיבית — הבא: build חתום לאייפון פיזי מול staging. פירוט: `Management/Dev Agents/Android/WORKLOG.md`**
+**סטטוס (2026-12-14, סוף יום): iOS + Apple sign-in + תיקון ה-push prompt בפרודקשן (`main` = `38eb364`). Google/Apple/קוד מייל עובדים באפליקציית iOS מול פרודקשן; Android נבדק. טרם: בדיקת token מפורטת (sign-out/in), push של `staging` (`0622567`), הגשה ל-App Store. פירוט מלא + רשימת המשך: `Management/Dev Agents/Android/WORKLOG.md`**
+
+### ⏭️ איפה עצרנו (2026-12-14) — להמשך מחר
+1. **Push ל-staging לא בוצע**: `0622567` (תיקון sign-out/listeners) קיים מקומית בלבד, ↑1 ב-GitHub Desktop על `staging`. בפרודקשן הוא כבר קיים (`38eb364`) → staging מאחור. לדחוף
+2. **בדיקת token בפרודקשן (על החשבון של Chen)**: sign-in → שורת `ios` חדשה ב-`push-status`; sign-out → השורה נמחקת מהשרת, בלי הודעת "החיבור שלך פג תוקף"; sign-in שוב בלי לסגור → שורה חדשה; אותו דבר ב-Android. Chen דיווחה "נראה תקין" — הבדיקה המפורטת לא תועדה עדיין
+3. **שינויים מקומיים לא committed**: worklogs + CHANGES-QUEUE (תיעוד), ובנפרד — redaction של סיסמת ה-keystore ב-`CONTEXT.md` + `WORK_LOG.md` (שורה אחת). מחכים לאישור commit
+4. **פתוח (לא בגרסה)**: מתג "התראות פוש באפליקציה" = הגדרת חשבון, לא מצב המכשיר (Android + iOS) — ראו Mobile worklog
+5. **לפני App Store**: מטא-דאטה + צילומי מסך + App Privacy + חשבון demo, החלטה על iPad, Archive. Apple revoke במחיקה מוכן אבל לא פעיל (צריך משתני Railway + Apple ID חד-פעמי לבדיקה)
+6. **Android keystore** (נפרד): הסיסמה חשופה ב-repo ציבורי, הקובץ לא נמצא ב-Mac — להחליט על שינוי סיסמה/גיבוי
+
 
 ### סביבה — Mac חדש
 - **תיקיית עבודה: `~/Documents/GitHub/One`** (GitHub Desktop). התיקייה הישנה `~/Documents/One` — לא למחוק עדיין, אין בה שינויים פתוחים
@@ -44,8 +53,8 @@
 1. ✅ Push origin staging (GitHub Desktop — ל-git בטרמינל אין credentials) → staging פרס תוך ~דקה: AASA מכיל `H3652VHKL4` ב-`application/json`, bundle `index-CfYWymEV.js` מכיל `io.joinone.app://auth/callback`
 2. ✅ Build סימולטור מול staging → הסרה → התקנה → Google מההתחלה (משתמשת בדיקה): חזרה לאפליקציה בלי כניסה נוספת, session נשמר אחרי סגירה מלאה ופתיחה מחדש. `capacitor.config.json` הוחזר ל-joinone.io
 3. ✅ Apple Developer (Services ID `io.joinone.app.web`, Key `QDWKJGYC5Q`) + Supabase Apple provider (2026-12-08). חידוש secret: `Management/Dev Agents/Android/APPLE-SIGNIN-SECRET-RENEWAL.md`. ⏳ עדיין: APNs key, Firebase iOS app → `GoogleService-Info.plist` ל-`frontend/ios/App/App/` (צריך לחבר ל-Xcode project) + APNs key ל-Firebase
-4. אייפון אמיתי: push, Apple ID, מצלמה, universal links, build חתום
-5. לפני הגשה: אייקון אפליקציה (כרגע ברירת מחדל של Capacitor), Archive → App Store Connect
+4. ✅ אייפון אמיתי (iPhone 11): build חתום, Apple + Google + קוד מייל, push ממוקד בפרודקשן ✅ (2026-12-10/14). טרם: מצלמה
+5. לפני הגשה: ✅ אייקון + splash רשמיים (`c19f655`). נשאר: App Store Connect, Archive
 - פירוט מלא: `Management/Dev Agents/Android/WORKLOG.md`
 
 ---
