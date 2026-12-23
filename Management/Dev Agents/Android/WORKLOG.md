@@ -1,5 +1,43 @@
 # Mobile (Capacitor) Agent — Work Log
 
+## Latest: 2026-12-23 — בדיקת push token באייפון + הכנת build ל-App Store (ITMS-90129 פתוח)
+
+**סיכום**: מחזור ה-push token באייפון עבר מקצה לקצה בפרודקשן. הוכנו שני builds ל-App Store. שניהם נדחו ב-processing עם ITMS-90129 (bundle name / display name תפוס). הצעד הבא: פנייה ל-Apple Developer Support.
+
+### בדיקת push באייפון (פרודקשן, חשבון בדיקה) — נצפה
+- נבדק במכשיר iPhone פיזי, מול `push-status` ב-admin. ערכי token לא הוצגו
+- Baseline, לפני כניסה: push מופעל בחשבון, אין מכשירים רשומים
+- (1) כניסה ב-Google → נוספה שורת `ios` אחת, `granted`. לא הופיעו דיאלוג הרשאה או הודעת שגיאה
+- (2) sign-out → השורה נמחקה מהשרת, בלי הודעת שגיאה
+- (3) כניסה חוזרת ב-Google בלי לסגור את האפליקציה (אושר מפורשות) → נוספה שורת `ios` חדשה, `granted`. הקוד מראה ש-Google OAuth ב-iOS לא טוען מחדש את ה-WebView (`Browser.open` + deep link), כך שזה בדק בפועל re-registration באותה session (התיקון של `0622567`)
+- (4) התראת בדיקה אחת דרך הכפתור "שלח התראה" ב-admin (push עם email fallback; אין ב-UI אפשרות push-only) → ה-admin הראה "נשלח — פוש", הבאנר הגיע כשהאפליקציה ברקע, והקשה פתחה את האפליקציה
+- הערות: פערים במספור השורות = sequence גלובלי, לא ממצא. לפעמים יש שתי קריאות רישום אחרי כניסה (`App.tsx` + `NewChat.tsx`) — תקין, נשארת שורה אחת
+- Android: לא נבדק בסשן הזה (נבדק קודם). לא נבדקו: התראה ב-foreground, התראות עם ניווט למסך
+
+### שינויים ב-iOS
+- `TARGETED_DEVICE_FAMILY` "1,2" → `1` (iPhone בלבד; iPad בהמשך)
+- `App/PrivacyInfo.xcprivacy` חדש: `NSPrivacyTracking=false`, tracking domains ריק, `NSPrivacyAccessedAPITypes` ריק (קוד האפליקציה ו-5 הפלאגינים לא משתמשים ב-required-reason APIs). נרשם ב-Resources. בלי `NSPrivacyCollectedDataTypes` — ממתין להחלטות
+- `CURRENT_PROJECT_VERSION` 1 → 2
+- `Info.plist`: `CFBundleName` `$(PRODUCT_NAME)` → `One`. `CFBundleDisplayName` נשאר `One`. נוסו מקומית ולא נבחרו: "One - היכרויות לנשים" (נחתך בסימולטור והסדר העברי-אנגלי השתבש) ו-"One לנשים"
+- לא שונו: bundle ID, `PRODUCT_NAME`/target `App`, `ITSAppUsesNonExemptEncryption` (לא קיים)
+
+### Builds
+- נבנו רק מחבילות cached, בלי provisioning updates, חתומים לפיתוח. החתימה להפצה נעשתה ב-Xcode Organizer
+- build 1 (`CFBundleDisplayName`=One, `CFBundleName`=App) → הועלה, נדחה עם ITMS-90129
+- build 2 (One/One) → הועלה, נדחה שוב עם ITMS-90129. Apple לא מציינת איזה שם או רכיב מתנגש
+- אין שמות מקומיים ואין nested bundles חשודים (רק `Cordova.framework` מגדיר display name, "Cordova"). ההנחה ש-"One" עצמו תפוס — לא מוכחת
+- ה-commits של iOS תואמים בדיוק ל-build 1 ול-build 2
+- הצעד הבא: פנייה ל-Apple Developer Support. לא להעלות build נוסף עם "One" לפני תשובה. שינוי שם — רק לפי החלטה מפורשת
+
+### פתוח לפני הגשה
+- ITMS-90129 (למעלה)
+- שאלת ההצפנה ב-ASC
+- App Privacy: פורסמו 14 סוגים, בלי tracking. פערים לבדיקה: Device ID לא מוצהר (push token מקושר למשתמש), Performance Data בלי ראיה לאיסוף, Sensitive Info מסומן לשיווק, CustomerSupport, עיר כ-CoarseLocation. בדיקת הקישור של `/log-error` ו-`page_views` למשתמש נחסמה ע"י privacy plugin — לא נעקפה
+- Age rating: Age Assurance=Yes מול גיל מוצהר בלבד (≥18) — ספק. UGC=No גבולי
+- Apple revoke: הקוד בפרודקשן (`a140f9e`), לא פעיל — חסרים 5 משתני `APPLE_SIWA_*`/`APPLE_TOKEN_ENC_KEY` ב-Railway, ואחריהם בדיקה ב-staging עם Apple ID נפרד. פער: ה-fallback ב-`/auth/exchange-code` לא שומר token — תיקון לא בוצע (החומר נחסם)
+- סיכון 4.2 (האפליקציה טוענת את `joinone.io`) — לציין פיצ'רים native ב-review notes. demo account, צילומים, URLs — לא נבדקו
+- Android keystore redaction — טיפול נפרד
+
 ## Latest: 2026-12-03/14 — Sign in with Apple + Push iOS + Push prompt fix (production)
 
 ### ⏭️ איפה עצרנו (2026-12-14 ערב) — להמשך

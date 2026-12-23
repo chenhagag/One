@@ -26,6 +26,15 @@
 
 **סטטוס (2026-12-14, סוף יום): iOS + Apple sign-in + תיקון ה-push prompt בפרודקשן (`main` = `38eb364`). Google/Apple/קוד מייל עובדים באפליקציית iOS מול פרודקשן; Android נבדק. טרם: בדיקת token מפורטת (sign-out/in), push של `staging` (`0622567`), הגשה ל-App Store. פירוט מלא + רשימת המשך: `Management/Dev Agents/Android/WORKLOG.md`**
 
+### 📌 סטטוס 2026-12-23 (סוף סשן) — App Store: ITMS-90129 פתוח
+- **Push באייפון בפרודקשן עבר מקצה לקצה** (חשבון בדיקה, iPhone פיזי): רישום, מחיקה ב-sign-out, רישום חוזר באותה session, מסירה ברקע + הקשה. Android לא נבדק בסשן הזה (נבדק קודם)
+- **App Store**: build 1 (`CFBundleDisplayName`=One, `CFBundleName`=App) ו-build 2 (One/One) נדחו שניהם ב-processing עם **ITMS-90129** (bundle/display name תפוס). Apple לא מציינת איזה שם מתנגש. ההנחה ש-"One" עצמו תפוס — לא מוכחת
+- **הצעד הבא**: פנייה ל-Apple Developer Support. לא להעלות build נוסף עם "One" לפני תשובה. היעד: "One" מתחת לאייקון; שינוי שם — רק לפי החלטה מפורשת
+- **שינויי iOS** (ב-commits שתואמים ל-build 1 ול-build 2): iPhone בלבד (`TARGETED_DEVICE_FAMILY=1`), `PrivacyInfo.xcprivacy` מינימלי, build 2, `CFBundleName`=`One`
+- **פתוח לפני הגשה**: שאלת ההצפנה ב-ASC; פערי App Privacy (Device ID לא מוצהר ועוד); ספק ב-Age Assurance; משתני Apple revoke ב-Railway + בדיקה ב-staging. פירוט מלא: `Management/Dev Agents/Android/WORKLOG.md`
+- **privacy plugin**: חסם קריאה של חומר backend (`index.ts` סביב `/auth/exchange-code`, `/log-error`, `page_views`). לא לעקוף. לכן תיקון ה-fallback ב-Apple token ובדיקת הקישור של הלוגים למשתמש — לא בוצעו
+- **נפרד, לא ב-commits האלה**: Android keystore redaction; `AGENTS.md` (untracked, ממתין להחלטה); stash ישן `stash@{0}` (למחוק רק באישור)
+- _Skydive = פיצ'ר של אפליקציית ChatGPT לדסקטופ, לא כלי של Claude_
 ### ⏭️ איפה עצרנו (2026-12-14) — להמשך מחר
 1. **Push ל-staging לא בוצע**: `0622567` (תיקון sign-out/listeners) קיים מקומית בלבד, ↑1 ב-GitHub Desktop על `staging`. בפרודקשן הוא כבר קיים (`38eb364`) → staging מאחור. לדחוף
 2. **בדיקת token בפרודקשן (על החשבון של Chen)**: sign-in → שורת `ios` חדשה ב-`push-status`; sign-out → השורה נמחקת מהשרת, בלי הודעת "החיבור שלך פג תוקף"; sign-in שוב בלי לסגור → שורה חדשה; אותו דבר ב-Android. Chen דיווחה "נראה תקין" — הבדיקה המפורטת לא תועדה עדיין
