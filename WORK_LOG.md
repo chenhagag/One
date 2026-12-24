@@ -3268,7 +3268,7 @@ Complete overhaul of location filtering:
 
 #### 2. App Icons & Signing Key
 - Generated all Android icon sizes from `appLogo.png` using `@capacitor/assets`
-- Created release keystore: `release.keystore` (alias: `one-release`, password: `oneapp2026`)
+- Created release keystore: `release.keystore` (alias: `one-release`, password: in your password manager, never in the repo)
 - Configured signing in `build.gradle` for release builds
 - Keystore backed up to Dropbox — **do not lose, cannot update app without it**
 

@@ -28,7 +28,7 @@ Covers both **Android** (active) and **iOS** (future — requires Mac).
 
 ### Signing
 - **Keystore**: `frontend/android/release.keystore`
-- **Password**: `oneapp2026`, **Alias**: `one-release`
+- **Password**: not stored in the repo. Keep it in your password manager (entry "One Android upload keystore"), next to the keystore backup. **Alias**: `one-release`
 - **SHA256**: `CB:B8:1F:6D:A0:27:D9:7B:21:CB:D3:13:30:C8:3A:DF:4E:B7:72:4E:7D:46:00:54:31:BF:61:44:5D:7D:AC:6F`
 
 ### Build Commands
