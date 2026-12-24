@@ -1,8 +1,8 @@
 # Mobile (Capacitor) Agent — Work Log
 
-## Latest: 2026-12-23 — בדיקת push token באייפון + הכנת build ל-App Store (ITMS-90129 פתוח)
+## Latest: 2026-12-23/24 — בדיקת push token באייפון + App Store: build 4 הוגש ל-review
 
-**סיכום**: מחזור ה-push token באייפון עבר מקצה לקצה בפרודקשן. הוכנו שני builds ל-App Store. שניהם נדחו ב-processing עם ITMS-90129 (bundle name / display name תפוס). הצעד הבא: פנייה ל-Apple Developer Support.
+**סיכום**: מחזור ה-push token באייפון עבר מקצה לקצה בפרודקשן. builds 1–3 נדחו ב-processing עם ITMS-90129 (bundle name / display name תפוס). build 4, עם השם "One - forwomen" מתחת לאייקון, עבר processing והוגש ל-App Store review ב-2026-12-24.
 
 ### בדיקת push באייפון (פרודקשן, חשבון בדיקה) — נצפה
 - נבדק במכשיר iPhone פיזי, מול `push-status` ב-admin. ערכי token לא הוצגו
@@ -25,13 +25,18 @@
 - נבנו רק מחבילות cached, בלי provisioning updates, חתומים לפיתוח. החתימה להפצה נעשתה ב-Xcode Organizer
 - build 1 (`CFBundleDisplayName`=One, `CFBundleName`=App) → הועלה, נדחה עם ITMS-90129
 - build 2 (One/One) → הועלה, נדחה שוב עם ITMS-90129. Apple לא מציינת איזה שם או רכיב מתנגש
+- build 3 (`CFBundleDisplayName`=One, `CFBundleName`=One - forwomen) → נדחה שוב עם ITMS-90129. מכאן ש-`CFBundleName` לא היה הגורם
+- build 4 (`CFBundleDisplayName`=`CFBundleName`=One - forwomen, 14 תווים, מוצג במלואו בסימולטור) → **עבר processing בלי ITMS-90129** והוגש ל-review. מסקנה (לא אושרה ע"י Apple): הגורם היה display name "One". שם האפליקציה ב-App Store לא שונה
 - אין שמות מקומיים ואין nested bundles חשודים (רק `Cordova.framework` מגדיר display name, "Cordova"). ההנחה ש-"One" עצמו תפוס — לא מוכחת
-- ה-commits של iOS תואמים בדיוק ל-build 1 ול-build 2
-- הצעד הבא: פנייה ל-Apple Developer Support. לא להעלות build נוסף עם "One" לפני תשובה. שינוי שם — רק לפי החלטה מפורשת
+- כל build ב-commit משלו: ה-commits של iOS תואמים בדיוק ל-builds 1–4
+- הצעד הבא: לחכות לתוצאת ה-review של build 4. אם רוצים לחזור ל-"One" — רק דרך Apple Developer Support
 
-### פתוח לפני הגשה
-- ITMS-90129 (למעלה)
-- שאלת ההצפנה ב-ASC
+### הצפנה (export compliance)
+- בדיקה סטטית של build 4: אין ספריית crypto מוטמעת (OpenSSL/BoringSSL וכו'); השימושים היחידים הם של מערכת ההפעלה — `CC_SHA1` (FirebaseInstallations, hashing), `SecTrustEvaluateWithError` (GoogleUtilities, TLS), `CC_SHA256` (Capacitor AppUUID, hashing). קוד האפליקציה והפלאגינים — בלי crypto
+- הראיות תומכות ב-"None of the algorithms mentioned above". התשובה ב-ASC ניתנה ע"י בעלת החשבון. הנוסח המדויק של Apple לא אומת (הדפים נטענו חלקית)
+
+### פתוח (follow-up אחרי ההגשה)
+- תוצאת ה-review של build 4
 - App Privacy: פורסמו 14 סוגים, בלי tracking. פערים לבדיקה: Device ID לא מוצהר (push token מקושר למשתמש), Performance Data בלי ראיה לאיסוף, Sensitive Info מסומן לשיווק, CustomerSupport, עיר כ-CoarseLocation. בדיקת הקישור של `/log-error` ו-`page_views` למשתמש נחסמה ע"י privacy plugin — לא נעקפה
 - Age rating: Age Assurance=Yes מול גיל מוצהר בלבד (≥18) — ספק. UGC=No גבולי
 - Apple revoke: הקוד בפרודקשן (`a140f9e`), לא פעיל — חסרים 5 משתני `APPLE_SIWA_*`/`APPLE_TOKEN_ENC_KEY` ב-Railway, ואחריהם בדיקה ב-staging עם Apple ID נפרד. פער: ה-fallback ב-`/auth/exchange-code` לא שומר token — תיקון לא בוצע (החומר נחסם)

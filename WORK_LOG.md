@@ -26,14 +26,15 @@
 
 **סטטוס (2026-12-14, סוף יום): iOS + Apple sign-in + תיקון ה-push prompt בפרודקשן (`main` = `38eb364`). Google/Apple/קוד מייל עובדים באפליקציית iOS מול פרודקשן; Android נבדק. טרם: בדיקת token מפורטת (sign-out/in), push של `staging` (`0622567`), הגשה ל-App Store. פירוט מלא + רשימת המשך: `Management/Dev Agents/Android/WORKLOG.md`**
 
-### 📌 סטטוס 2026-12-23 (סוף סשן) — App Store: ITMS-90129 פתוח
+### 📌 סטטוס 2026-12-24 (סוף סשן) — App Store: build 4 הוגש ל-review
 - **Push באייפון בפרודקשן עבר מקצה לקצה** (חשבון בדיקה, iPhone פיזי): רישום, מחיקה ב-sign-out, רישום חוזר באותה session, מסירה ברקע + הקשה. Android לא נבדק בסשן הזה (נבדק קודם)
-- **App Store**: build 1 (`CFBundleDisplayName`=One, `CFBundleName`=App) ו-build 2 (One/One) נדחו שניהם ב-processing עם **ITMS-90129** (bundle/display name תפוס). Apple לא מציינת איזה שם מתנגש. ההנחה ש-"One" עצמו תפוס — לא מוכחת
-- **הצעד הבא**: פנייה ל-Apple Developer Support. לא להעלות build נוסף עם "One" לפני תשובה. היעד: "One" מתחת לאייקון; שינוי שם — רק לפי החלטה מפורשת
-- **שינויי iOS** (ב-commits שתואמים ל-build 1 ול-build 2): iPhone בלבד (`TARGETED_DEVICE_FAMILY=1`), `PrivacyInfo.xcprivacy` מינימלי, build 2, `CFBundleName`=`One`
-- **פתוח לפני הגשה**: שאלת ההצפנה ב-ASC; פערי App Privacy (Device ID לא מוצהר ועוד); ספק ב-Age Assurance; משתני Apple revoke ב-Railway + בדיקה ב-staging. פירוט מלא: `Management/Dev Agents/Android/WORKLOG.md`
+- **App Store**: builds 1–3 נדחו ב-processing עם **ITMS-90129** (bundle/display name תפוס): display name "One" בשלושתם, `CFBundleName` שונה בכל אחד (App → One → One - forwomen). **build 4** (display name + `CFBundleName` = "One - forwomen") עבר processing והוגש ל-review ב-2026-12-24. מסקנה (לא אושרה ע"י Apple): display name "One" היה הגורם
+- **הצעד הבא**: לחכות לתוצאת ה-review. חזרה ל-"One" מתחת לאייקון — רק דרך Apple Developer Support
+- **שינויי iOS** (כל build ב-commit משלו, תואם בדיוק ל-upload): iPhone בלבד (`TARGETED_DEVICE_FAMILY=1`), `PrivacyInfo.xcprivacy` מינימלי, build 4, display name ו-`CFBundleName` = "One - forwomen"
+- **הצפנה**: בדיקה סטטית — רק crypto של מערכת ההפעלה (hashing + TLS), בלי ספרייה מוטמעת → תומך ב-"None of the algorithms mentioned above". התשובה ניתנה ב-ASC
+- **פתוח (follow-up)**: פערי App Privacy (Device ID לא מוצהר ועוד); ספק ב-Age Assurance; משתני Apple revoke ב-Railway + בדיקה ב-staging; רשימת collected data ב-manifest. פירוט: `Management/Dev Agents/Android/WORKLOG.md`
 - **privacy plugin**: חסם קריאה של חומר backend (`index.ts` סביב `/auth/exchange-code`, `/log-error`, `page_views`). לא לעקוף. לכן תיקון ה-fallback ב-Apple token ובדיקת הקישור של הלוגים למשתמש — לא בוצעו
-- **נפרד, לא ב-commits האלה**: Android keystore redaction; `AGENTS.md` (untracked, ממתין להחלטה); stash ישן `stash@{0}` (למחוק רק באישור)
+- **נפרד**: `AGENTS.md` (untracked, ממתין להחלטה); stash ישן `stash@{0}` (למחוק רק באישור); ענף מקומי `backup/staging-pre-sanitize` (לא לדחוף)
 - _Skydive = פיצ'ר של אפליקציית ChatGPT לדסקטופ, לא כלי של Claude_
 ### ⏭️ איפה עצרנו (2026-12-14) — להמשך מחר
 1. **Push ל-staging לא בוצע**: `0622567` (תיקון sign-out/listeners) קיים מקומית בלבד, ↑1 ב-GitHub Desktop על `staging`. בפרודקשן הוא כבר קיים (`38eb364`) → staging מאחור. לדחוף
