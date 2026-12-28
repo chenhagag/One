@@ -43,6 +43,10 @@ export default function AuthScreen({ onOtpSuccess, notice, entryPoint, onEntryPo
   const [magicLinkLoading, setMagicLinkLoading] = useState(false);
   const digitRefs = useRef<(HTMLInputElement | null)[]>([]);
 
+  // Review account password login
+  const [showReviewPassword, setShowReviewPassword] = useState(false);
+  const [reviewPassword, setReviewPassword] = useState("");
+
   const isInAppBrowser = /FBAN|FBAV|Instagram|LinkedInApp|Line\//i.test(navigator.userAgent);
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches || (window.navigator as any).standalone === true;
   const isMobile = /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent);
@@ -89,10 +93,37 @@ export default function AuthScreen({ onOtpSuccess, notice, entryPoint, onEntryPo
     }
   }
 
+  async function handleReviewLogin() {
+    setVerifying(true);
+    setError("");
+    try {
+      const res = await fetch(`${getApiBaseUrl()}/api/auth/review-login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim().toLowerCase(), password: reviewPassword }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error || "Login failed"); return; }
+      if (!data.access_token) { setError("Login failed — no token"); return; }
+      saveSupabaseTokens(data.access_token);
+      if (onOtpSuccess) onOtpSuccess(data as User, data.profile_complete !== false);
+    } catch (err: any) {
+      setError(`Network error: ${err.message}`);
+    } finally {
+      setVerifying(false);
+    }
+  }
+
   async function handleSendOtp() {
     const trimmed = email.trim();
     if (!trimmed) { setError("הזינו כתובת אימייל"); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) { setError("כתובת האימייל לא תקינה"); return; }
+
+    // Review account: show password field instead of sending OTP
+    if (trimmed.toLowerCase() === "oneappreview611@gmail.com") {
+      setShowReviewPassword(true);
+      return;
+    }
 
     setOtpLoading(true);
     setError("");
@@ -486,6 +517,49 @@ export default function AuthScreen({ onOtpSuccess, notice, entryPoint, onEntryPo
           {" / "}
           <a href="https://wa.me/972549037400" target="_blank" rel="noopener noreferrer" style={{ color: "#aaa" }}>בווטסאפ</a>
         </div>
+      </div>
+    );
+  }
+
+  // ── Review account password screen ──
+  if (showReviewPassword) {
+    return (
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-white px-6 pt-[env(safe-area-inset-top,0px)]">
+        <div className="mb-8 text-center">
+          <img src="/nameLogoTrans.png" alt="One" style={{ height: 28, objectFit: "contain", margin: "0 auto 16px" }} />
+          <h1 style={{ fontSize: 20, fontWeight: 700, color: "#1a1a2e", margin: "0 0 8px" }}>Enter password</h1>
+          <p style={{ fontSize: 14, color: "#888", margin: 0 }}>{email.trim()}</p>
+        </div>
+        <div className="flex w-full max-w-xs flex-col gap-3">
+          <input
+            type="password"
+            value={reviewPassword}
+            onChange={e => { setReviewPassword(e.target.value); setError(""); }}
+            onKeyDown={e => e.key === "Enter" && handleReviewLogin()}
+            placeholder="Password"
+            autoFocus
+            className="h-[52px] w-full rounded-xl border border-gray-200 bg-white px-4 text-[15px] text-gray-700 outline-none transition-colors placeholder:text-gray-400 focus:border-gray-400"
+            disabled={verifying}
+          />
+          <button
+            onClick={handleReviewLogin}
+            disabled={verifying || !reviewPassword}
+            className="flex h-[52px] w-full items-center justify-center rounded-xl bg-gray-900 text-[15px] font-medium text-white transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-50"
+          >
+            {verifying ? <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" /> : "Sign in"}
+          </button>
+        </div>
+        {error && (
+          <div className="mt-6 w-full max-w-xs rounded-lg bg-red-50 px-4 py-3 text-center text-sm text-red-600">
+            {error}
+          </div>
+        )}
+        <button
+          onClick={() => { setShowReviewPassword(false); setReviewPassword(""); setError(""); }}
+          className="mt-6 text-sm text-gray-400 transition-colors hover:text-gray-600"
+        >
+          Back
+        </button>
       </div>
     );
   }
