@@ -838,6 +838,45 @@ app.post("/auth/verify-otp", authLimiter, async (req, res) => {
   }
 });
 
+// POST /auth/review-login — Password login for App Store review account only
+app.post("/auth/review-login", authLimiter, async (req, res) => {
+  const { email, password } = req.body;
+  const REVIEW_EMAIL = "oneappreview611@gmail.com";
+  const REVIEW_PASSWORD = "oneappreview!@";
+
+  if (!email || !password) return res.status(400).json({ error: "email and password are required" });
+  if (email.trim().toLowerCase() !== REVIEW_EMAIL || password !== REVIEW_PASSWORD) {
+    return res.status(401).json({ error: "Invalid credentials" });
+  }
+
+  try {
+    const OTP_SAFE_FIELDS = `id, email, first_name, age, birth_year, birth_month, gender, city, looking_for_gender,
+            profile_complete, consent_accepted, photo_ai_consent, supabase_uid, auth_provider,
+            last_device, pwa_installed, test_user_type, match_card_consent`;
+
+    const user = await pgQueryOne<any>(
+      `SELECT ${OTP_SAFE_FIELDS} FROM users WHERE email = $1`,
+      [REVIEW_EMAIL]
+    );
+    if (!user) return res.status(404).json({ error: "Review account not found" });
+
+    const jwtSecret = process.env.SUPABASE_JWT_SECRET;
+    if (!jwtSecret) return res.status(503).json({ error: "Auth service unavailable" });
+
+    const accessToken = jwt.sign(
+      { sub: user.supabase_uid, email: REVIEW_EMAIL, role: "authenticated", aud: "authenticated" },
+      jwtSecret,
+      { expiresIn: "7d", algorithm: "HS256" }
+    );
+
+    console.log(`[review-login] Review account logged in (user #${user.id})`);
+    return res.json({ ...user, profile_complete: user.profile_complete ?? true, access_token: accessToken });
+  } catch (err: any) {
+    console.error("[review-login]", err.message);
+    return res.status(500).json({ error: "Login failed" });
+  }
+});
+
 // ════════════════════════════════════════════════════════════════
 // REGISTRATION
 // ════════════════════════════════════════════════════════════════

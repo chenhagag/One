@@ -22,34 +22,35 @@
 
 ---
 
-## Latest Session: 2026-11-30/12-08 (iOS App + Sign in with Apple — Mac חדש)
+## Latest Session: 2026-12-01/08 (iOS Sync + Gender Fix + Admin UX + Rating Nudges + Stalled Matches)
 
-**סטטוס (2026-12-08): iOS על staging. Google+Magic Link בסימולטור ✅. Sign in with Apple הוגדר (Apple Developer + Supabase) ונבדק בהצלחה באתר staging באייפון (private relay) ✅. טרם נבדק: Apple באפליקציה הנייטיבית — הבא: build חתום לאייפון פיזי מול staging. פירוט: `Management/Dev Agents/Android/WORKLOG.md`**
+### ✅ תיקוני Admin UX (production)
+- **תמונות בהתאמות**: `aspectRatio: "3/4"` + `objectFit: "contain"` — תמונה שלמה במקום חיתוך
+- **דירוגים מבוטלים**: "ממתין לדירוג" כבר לא מציג matches שבוטלו/נדחו (קייט+נוי, טלי+דני)
+- **Promote optional**: כפתור promote זמין גם ל-candidate matches בסטטוס `optional` (לא רק `scored`)
+- **Admin message dismiss**: כפתור X לסגירת הודעת admin + ניקוי אוטומטי של הודעות מקושרות להתאמות שבוטלו
 
-### סביבה — Mac חדש
-- **תיקיית עבודה: `~/Documents/GitHub/One`** (GitHub Desktop). התיקייה הישנה `~/Documents/One` — לא למחוק עדיין, אין בה שינויים פתוחים
-- Node 22 דרך nvm (`export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"`), אין brew. אין `.env` מקומי
-- Xcode 27.2: אין Simulator.app — במקומו **DeviceHub** (`Xcode.app/Contents/Applications/DeviceHub.app`). סימולטור: iPhone 18 Pro `B4B085C3-2140-4BEC-A58E-D45E0310960D`
-- Staging: `https://one-staging.up.railway.app` (DB פנימי של staging — אומת ע"י Chen ב-Railway)
+### ✅ כרטיס התאמה בהתאמות קודמות (production)
+- כפתור "צפייה בכרטיס ההתאמה" במסך past match detail — גם ל-stalled וגם ל-cancelled
+- ה-API כבר מחזיר `match_card_data`, היה חסר רק כפתור בפרונטנד
 
-### מה נעשה (commit 4a3ee11)
-- פלטפורמת iOS (`frontend/ios/`, Capacitor 8.6 SPM), Team `H3652VHKL4`, Bundle `io.joinone.app`, entitlements (push, associated domains, Sign in with Apple)
-- **SceneDelegate** — חובה ב-iOS 27 SDK, אחרת האפליקציה לא עולה
-- **באג OAuth ב-iOS**: redirect ל-`https://joinone.io/auth/callback` בתוך SFSafariViewController לא חוזר לאפליקציה → המשתמשת נשארת מחוברת רק בדפדפן המוטמע. תיקון: iOS חוזר דרך `io.joinone.app://auth/callback` (כבר ב-Supabase Redirect URLs) + `Browser.close()`
-- `getApiBaseUrl()` בנייטיב = ה-origin שממנו נטען הפרונטנד (פרודקשן ללא שינוי; מאפשר בדיקת staging)
-- כפתור Sign in with Apple (iOS בלבד). backend לא דרש שינוי (`/auth/sync` גנרי)
-- Push iOS: Firebase Messaging ממיר APNs→FCM token, ה-backend ממשיך עם FCM. apns sound ב-`sendPush`. AASA מוגש כ-JSON
+### ✅ שליחת תזכורות דירוג ידניות
+- 15 מיילים נשלחו למשתמשות עם דירוגים ממתינים (חלקן 100+ יום)
+- 4 WhatsApp admin alerts (נועה מיתל ששון, אלה פוקס, מורן, Stav)
+- זוהו 4 משתמשות ללא ערוץ תקשורת (סיוון, בר זקן, רותם אדרי, יעלי ב)
+- חן (#387) — יש push native אבל לא נשלח (אין Firebase key מקומי)
 
-### הצעדים הבאים (לפי הסדר)
-1. ✅ Push origin staging (GitHub Desktop — ל-git בטרמינל אין credentials) → staging פרס תוך ~דקה: AASA מכיל `H3652VHKL4` ב-`application/json`, bundle `index-CfYWymEV.js` מכיל `io.joinone.app://auth/callback`
-2. ✅ Build סימולטור מול staging → הסרה → התקנה → Google מההתחלה (משתמשת בדיקה): חזרה לאפליקציה בלי כניסה נוספת, session נשמר אחרי סגירה מלאה ופתיחה מחדש. `capacitor.config.json` הוחזר ל-joinone.io
-3. ✅ Apple Developer (Services ID `io.joinone.app.web`, Key `QDWKJGYC5Q`) + Supabase Apple provider (2026-12-08). חידוש secret: `Management/Dev Agents/Android/APPLE-SIGNIN-SECRET-RENEWAL.md`. ⏳ עדיין: APNs key, Firebase iOS app → `GoogleService-Info.plist` ל-`frontend/ios/App/App/` (צריך לחבר ל-Xcode project) + APNs key ל-Firebase
-4. אייפון אמיתי: push, Apple ID, מצלמה, universal links, build חתום
-5. לפני הגשה: אייקון אפליקציה (כרגע ברירת מחדל של Capacitor), Archive → App Store Connect
-- פירוט מלא: `Management/Dev Agents/Android/WORKLOG.md`
+### ✅ טיפול בהתאמת טלי+קייט
+- Match 3685: שונה מ-`cancelled` ל-`stalled` — טלי תוכל לראות הודעות ולהגיב
+- איפוס `read_at` על 2 הודעות של קייט (סומנו כנקראות בטעות ע"י כניסת admin)
 
----
-- ⚠️ Supabase Auth משותף staging+production; DB אפליקטיבי נפרד (אומת 2026-12-08 דרך `/api/cities`: 68 ערים ב-staging מול 149 בפרודקשן)
+### 🔧 כרטיס התאמה בהתאמות קודמות — טעון השלמה
+- כפתור "צפייה בכרטיס ההתאמה" עובד, crash תוקן
+- נשאר: "ההתאמה שלי" מופיע בסיידבר כשפותחים כרטיס מהתאמה קודמת (צריך להסתיר)
+- נשאר: התמונה שמוצגת היא לא הראשית — צריך לתקן את הלוגיקה (להשתמש ב-primary)
+
+### ✅ תיקון אור+עמית רוזן
+- Candidate match 21636: שונה מ-`optional` ל-`scored` ב-DB (final_score 66.97, עבר internal אבל לא external)
 
 ---
 
