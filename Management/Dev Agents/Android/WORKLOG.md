@@ -1,8 +1,31 @@
 # Mobile (Capacitor) Agent — Work Log
 
-## Latest: 2026-12-23/24 — בדיקת push token באייפון + App Store: build 4 הוגש ל-review
+## Latest: 2026-12-23/29 — בדיקת push token באייפון + App Store: build 4 ב-Waiting for Review
 
-**סיכום**: מחזור ה-push token באייפון עבר מקצה לקצה בפרודקשן. builds 1–3 נדחו ב-processing עם ITMS-90129 (bundle name / display name תפוס). build 4, עם השם "One - forwomen" מתחת לאייקון, עבר processing והוגש ל-App Store review ב-2026-12-24.
+**סיכום**: מחזור ה-push token באייפון עבר מקצה לקצה בפרודקשן. builds 1–3 נדחו ב-processing עם ITMS-90129 (bundle name / display name תפוס). build 4, עם השם "One - forwomen" מתחת לאייקון, עבר processing, הוגש ל-App Store review ב-2026-12-24, וסטטוסו **Waiting for Review**.
+
+### ⏭️ איפה עצרנו (2026-12-29, סוף סשן) — להמשך בסשן חדש
+- **App Store**: build 4 (1.0) ב-Waiting for Review. Apple ביקשה מידע לפי Guideline 2.1 (מטרה וקהל, גישה/הדגמה, שירותי צד ג', אזורים, תוכן מוסדר, תשלומים) + סרטון ממכשיר פיזי. **עדיין לא נענה**. הסרטון — בנפרד, אחר כך
+- **Git — מצב מפוצל, לטפל בזהירות לפני כל push**:
+  - מקומית `staging` = `8cce7a6`, ↑4 מול GitHub: `2a8aa60` (build 3), `d871219` (build 4 — **תואם בדיוק לארכיון שהוגש**), `490ab24` (docs), `8cce7a6` (keystore redaction). **לא נדחפו** — ה-source של build 4 עדיין לא מגובה ב-GitHub
+  - GitHub `staging` = `f03d121` ו-`main` = `209b026` (↓1 בכל ענף): commit מה-Dell, 2026-12-28 — "App Store review: password login for test account" (`AuthScreen.tsx` + `backend/src/index.ts` + docs). נדחף ל-`main` → **כבר בפרודקשן**. לא נבדק כאן
+  - **צפוי conflict ב-`WORK_LOG.md`** (סביב שורה 25): ה-commit מה-Dell החליף את בלוק הסטטוס של 12-23/24 בסקשן ישן יותר (12-01/08). ב-merge לשמור את שני הצדדים. הקבצים האחרים לא חופפים
+  - הצעה: לסנכרן מקומית את `staging` עם `origin/staging` (merge, לא rebase — ה-4 commits לא פורסמו, אבל merge פשוט יותר), לפתור את `WORK_LOG.md`, ואז push ל-`staging` בלבד. **לא לגעת ב-`main` בזמן ה-review** (push ל-main = deploy לפרודקשן)
+  - `main` מקומי = `38eb364` (ישן, ↓1, לא משנה כלום)
+  - נשארים מקומית: `AGENTS.md` (untracked — מכיל שורת גישת admin ושמות DB hosts, לא להעלות כמו שהוא), `stash@{0}` ישן, ענף `backup/staging-pre-sanitize` (לא לדחוף; למחוק כשלא צריך)
+  - הארכיונים ב-`~/Library/Developer/Xcode/Archives/` קיימים רק ב-Mac הזה — לגבות ידנית
+- **build 4 ↔ פרודקשן (אומת 2026-12-24)**: הארכיון מצביע ל-`https://joinone.io` (`cleartext:false`). קוד ה-backend/web זהה בין `main` ל-`staging` (לפני ה-commit מה-Dell). השינויים ב-iOS לא משפיעים על Railway (ה-build בונה רק `frontend` ו-`backend`). `/health`, דף הבית, AASA (applinks + webcredentials ל-`H3652VHKL4.io.joinone.app`), `/api/auth/exchange-code` (400 על בקשה ריקה), `privacy.html`, `delete-account.html` — תקינים. **אין צורך ב-deploy** בשביל ה-review
+- **בדיקת מוכנות ל-App Review (קוד, לקריאה בלבד)**:
+  - קהל: בקוד אין הגבלה לנשים שמחפשות נשים (מגדר man/woman, מחפש/ת man/woman/both, מסלולי `main`/`forwomen`). **צריך החלטה** מה לכתוב ל-Apple
+  - התאמות, כרטיס וצ'אט ידניים (pool + שליחה ע"י admin) → בודק חדש לא יראה אותם. צריך **demo account עם התאמה מוכנה** (משתמשי בדיקה בלבד). ה-password login מה-Dell כנראה נועד לזה — לבדוק
+  - Sign in with Apple לחשבון חדש לגמרי ב-build 4 — לא נבדק
+  - מחיקת חשבון: קיימת באפליקציה (Settings) + דף web. **Apple revoke לא פעיל** (5 משתני env חסרים ב-Railway; הוספה מאתחלת את הפרודקשן) — החלטה
+  - שירותים שנמצאו בקוד: OpenAI, Supabase, Firebase FCM → APNs, Resend, Google/Apple OAuth, Railway. אין SDK תשלומים/StoreKit. מילים כמו "מנוי"/"₪" ב-`App.tsx`/`AuthCallback.tsx` — ההקשר לא נבדק (נחסם ע"י privacy plugin, לא נעקף)
+  - אזורים: אין חסימה גאוגרפית, אבל מיקום לפי 9 אזורים בישראל וממשק עברי בלבד
+  - הטענה "תובנות אחרי השלמת שיחה" — חלקית: AI נותן תובנה אחת בסגירה; מסך התובנות המלא נכתב ידנית
+  - לא אומת: בעלות על לוגו/עיצובים, התמונות ב-`frontend/public/demo/`, מדינות זמינות ב-ASC, הגבלת הרשמה ב-`auth.ts` (נחסם)
+  - טיוטת Review Notes באנגלית הוכנה בסשן (עם placeholders לקהל, demo account ובעלות) — לא נשמרה בריפו; לנסח מחדש אחרי ההחלטות
+- **לבדיקה ידנית / החלטה**: קהל יעד; מדינות; demo account + התאמה; בדיקת Apple sign-up חדש; Apple revoke לפני/אחרי review; תמונות demo; סרטון
 
 ### בדיקת push באייפון (פרודקשן, חשבון בדיקה) — נצפה
 - נבדק במכשיר iPhone פיזי, מול `push-status` ב-admin. ערכי token לא הוצגו
