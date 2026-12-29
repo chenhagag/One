@@ -22,10 +22,6 @@
 
 ---
 
-## Latest Session: 2026-11-30/12-14 (iOS App + Sign in with Apple + Push — Mac חדש)
-
-**סטטוס (2026-12-14, סוף יום): iOS + Apple sign-in + תיקון ה-push prompt בפרודקשן (`main` = `38eb364`). Google/Apple/קוד מייל עובדים באפליקציית iOS מול פרודקשן; Android נבדק. טרם: בדיקת token מפורטת (sign-out/in), push של `staging` (`0622567`), הגשה ל-App Store. פירוט מלא + רשימת המשך: `Management/Dev Agents/Android/WORKLOG.md`**
-
 ### 📌 סטטוס 2026-12-24 (סוף סשן) — App Store: build 4 הוגש ל-review
 - **Push באייפון בפרודקשן עבר מקצה לקצה** (חשבון בדיקה, iPhone פיזי): רישום, מחיקה ב-sign-out, רישום חוזר באותה session, מסירה ברקע + הקשה. Android לא נבדק בסשן הזה (נבדק קודם)
 - **App Store**: builds 1–3 נדחו ב-processing עם **ITMS-90129** (bundle/display name תפוס): display name "One" בשלושתם, `CFBundleName` שונה בכל אחד (App → One → One - forwomen). **build 4** (display name + `CFBundleName` = "One - forwomen") עבר processing והוגש ל-review ב-2026-12-24. מסקנה (לא אושרה ע"י Apple): display name "One" היה הגורם
@@ -36,39 +32,36 @@
 - **privacy plugin**: חסם קריאה של חומר backend (`index.ts` סביב `/auth/exchange-code`, `/log-error`, `page_views`). לא לעקוף. לכן תיקון ה-fallback ב-Apple token ובדיקת הקישור של הלוגים למשתמש — לא בוצעו
 - **נפרד**: `AGENTS.md` (untracked, ממתין להחלטה); stash ישן `stash@{0}` (למחוק רק באישור); ענף מקומי `backup/staging-pre-sanitize` (לא לדחוף)
 - _Skydive = פיצ'ר של אפליקציית ChatGPT לדסקטופ, לא כלי של Claude_
-### ⏭️ איפה עצרנו (2026-12-14) — להמשך מחר
-1. **Push ל-staging לא בוצע**: `0622567` (תיקון sign-out/listeners) קיים מקומית בלבד, ↑1 ב-GitHub Desktop על `staging`. בפרודקשן הוא כבר קיים (`38eb364`) → staging מאחור. לדחוף
-2. **בדיקת token בפרודקשן (על החשבון של Chen)**: sign-in → שורת `ios` חדשה ב-`push-status`; sign-out → השורה נמחקת מהשרת, בלי הודעת "החיבור שלך פג תוקף"; sign-in שוב בלי לסגור → שורה חדשה; אותו דבר ב-Android. Chen דיווחה "נראה תקין" — הבדיקה המפורטת לא תועדה עדיין
-3. **שינויים מקומיים לא committed**: worklogs + CHANGES-QUEUE (תיעוד), ובנפרד — redaction של סיסמת ה-keystore ב-`CONTEXT.md` + `WORK_LOG.md` (שורה אחת). מחכים לאישור commit
-4. **פתוח (לא בגרסה)**: מתג "התראות פוש באפליקציה" = הגדרת חשבון, לא מצב המכשיר (Android + iOS) — ראו Mobile worklog
-5. **לפני App Store**: מטא-דאטה + צילומי מסך + App Privacy + חשבון demo, החלטה על iPad, Archive. Apple revoke במחיקה מוכן אבל לא פעיל (צריך משתני Railway + Apple ID חד-פעמי לבדיקה)
-6. **Android keystore** (נפרד): הסיסמה חשופה ב-repo ציבורי, הקובץ לא נמצא ב-Mac — להחליט על שינוי סיסמה/גיבוי
 
+## Latest Session: 2026-12-01/08 (iOS Sync + Gender Fix + Admin UX + Rating Nudges + Stalled Matches)
 
-### סביבה — Mac חדש
-- **תיקיית עבודה: `~/Documents/GitHub/One`** (GitHub Desktop). התיקייה הישנה `~/Documents/One` — לא למחוק עדיין, אין בה שינויים פתוחים
-- Node 22 דרך nvm (`export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"`), אין brew. אין `.env` מקומי
-- Xcode 27.2: אין Simulator.app — במקומו **DeviceHub** (`Xcode.app/Contents/Applications/DeviceHub.app`). סימולטור: iPhone 18 Pro `B4B085C3-2140-4BEC-A58E-D45E0310960D`
-- Staging: `https://one-staging.up.railway.app` (DB פנימי של staging — אומת ע"י Chen ב-Railway)
+### ✅ תיקוני Admin UX (production)
+- **תמונות בהתאמות**: `aspectRatio: "3/4"` + `objectFit: "contain"` — תמונה שלמה במקום חיתוך
+- **דירוגים מבוטלים**: "ממתין לדירוג" כבר לא מציג matches שבוטלו/נדחו (קייט+נוי, טלי+דני)
+- **Promote optional**: כפתור promote זמין גם ל-candidate matches בסטטוס `optional` (לא רק `scored`)
+- **Admin message dismiss**: כפתור X לסגירת הודעת admin + ניקוי אוטומטי של הודעות מקושרות להתאמות שבוטלו
 
-### מה נעשה (commit 4a3ee11)
-- פלטפורמת iOS (`frontend/ios/`, Capacitor 8.6 SPM), Team `H3652VHKL4`, Bundle `io.joinone.app`, entitlements (push, associated domains, Sign in with Apple)
-- **SceneDelegate** — חובה ב-iOS 27 SDK, אחרת האפליקציה לא עולה
-- **באג OAuth ב-iOS**: redirect ל-`https://joinone.io/auth/callback` בתוך SFSafariViewController לא חוזר לאפליקציה → המשתמשת נשארת מחוברת רק בדפדפן המוטמע. תיקון: iOS חוזר דרך `io.joinone.app://auth/callback` (כבר ב-Supabase Redirect URLs) + `Browser.close()`
-- `getApiBaseUrl()` בנייטיב = ה-origin שממנו נטען הפרונטנד (פרודקשן ללא שינוי; מאפשר בדיקת staging)
-- כפתור Sign in with Apple (iOS בלבד). backend לא דרש שינוי (`/auth/sync` גנרי)
-- Push iOS: Firebase Messaging ממיר APNs→FCM token, ה-backend ממשיך עם FCM. apns sound ב-`sendPush`. AASA מוגש כ-JSON
+### ✅ כרטיס התאמה בהתאמות קודמות (production)
+- כפתור "צפייה בכרטיס ההתאמה" במסך past match detail — גם ל-stalled וגם ל-cancelled
+- ה-API כבר מחזיר `match_card_data`, היה חסר רק כפתור בפרונטנד
 
-### הצעדים הבאים (לפי הסדר)
-1. ✅ Push origin staging (GitHub Desktop — ל-git בטרמינל אין credentials) → staging פרס תוך ~דקה: AASA מכיל `H3652VHKL4` ב-`application/json`, bundle `index-CfYWymEV.js` מכיל `io.joinone.app://auth/callback`
-2. ✅ Build סימולטור מול staging → הסרה → התקנה → Google מההתחלה (משתמשת בדיקה): חזרה לאפליקציה בלי כניסה נוספת, session נשמר אחרי סגירה מלאה ופתיחה מחדש. `capacitor.config.json` הוחזר ל-joinone.io
-3. ✅ Apple Developer (Services ID `io.joinone.app.web`, Key `QDWKJGYC5Q`) + Supabase Apple provider (2026-12-08). חידוש secret: `Management/Dev Agents/Android/APPLE-SIGNIN-SECRET-RENEWAL.md`. ⏳ עדיין: APNs key, Firebase iOS app → `GoogleService-Info.plist` ל-`frontend/ios/App/App/` (צריך לחבר ל-Xcode project) + APNs key ל-Firebase
-4. ✅ אייפון אמיתי (iPhone 11): build חתום, Apple + Google + קוד מייל, push ממוקד בפרודקשן ✅ (2026-12-10/14). טרם: מצלמה
-5. לפני הגשה: ✅ אייקון + splash רשמיים (`c19f655`). נשאר: App Store Connect, Archive
-- פירוט מלא: `Management/Dev Agents/Android/WORKLOG.md`
+### ✅ שליחת תזכורות דירוג ידניות
+- 15 מיילים נשלחו למשתמשות עם דירוגים ממתינים (חלקן 100+ יום)
+- 4 WhatsApp admin alerts (נועה מיתל ששון, אלה פוקס, מורן, Stav)
+- זוהו 4 משתמשות ללא ערוץ תקשורת (סיוון, בר זקן, רותם אדרי, יעלי ב)
+- חן (#387) — יש push native אבל לא נשלח (אין Firebase key מקומי)
 
----
-- ⚠️ Supabase Auth משותף staging+production; DB אפליקטיבי נפרד (אומת 2026-12-08 דרך `/api/cities`: 68 ערים ב-staging מול 149 בפרודקשן)
+### ✅ טיפול בהתאמת טלי+קייט
+- Match 3685: שונה מ-`cancelled` ל-`stalled` — טלי תוכל לראות הודעות ולהגיב
+- איפוס `read_at` על 2 הודעות של קייט (סומנו כנקראות בטעות ע"י כניסת admin)
+
+### 🔧 כרטיס התאמה בהתאמות קודמות — טעון השלמה
+- כפתור "צפייה בכרטיס ההתאמה" עובד, crash תוקן
+- נשאר: "ההתאמה שלי" מופיע בסיידבר כשפותחים כרטיס מהתאמה קודמת (צריך להסתיר)
+- נשאר: התמונה שמוצגת היא לא הראשית — צריך לתקן את הלוגיקה (להשתמש ב-primary)
+
+### ✅ תיקון אור+עמית רוזן
+- Candidate match 21636: שונה מ-`optional` ל-`scored` ב-DB (final_score 66.97, עבר internal אבל לא external)
 
 ---
 
