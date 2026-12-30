@@ -33,7 +33,42 @@
 - **נפרד**: `AGENTS.md` (untracked, ממתין להחלטה); stash ישן `stash@{0}` (למחוק רק באישור); ענף מקומי `backup/staging-pre-sanitize` (לא לדחוף)
 - _Skydive = פיצ'ר של אפליקציית ChatGPT לדסקטופ, לא כלי של Claude_
 
-## Latest Session: 2026-12-01/08 (iOS Sync + Gender Fix + Admin UX + Rating Nudges + Stalled Matches)
+## Latest Session: 2026-12-21/29 (Rating Nudges Follow-up + App Store Review Login + Demo Match)
+
+### ✅ תזכורות דירוג ידניות
+- סקירת 21 התאמות ממתינות לדירוג — מיפוי מי קיבלה תזכורת ומתי
+- 6 משתמשות ללא ערוץ תקשורת (channel=none) — לא ניתן לשלוח להן אוטומטית
+- נשלח מייל "המאגר שלנו גדל 🌱" ל-6 משתמשות שלא קיבלו את המייל מ-7/12: סיוון #273, בר זקן #302, רותם אדרי #334, מורן #335, חן #387, Hanny #406
+
+### ✅ App Store Review Login (staging + production)
+- בעיה: Apple reviewers לא מצליחים להתחבר עם Google OAuth (נחסם כחשוד)
+- פתרון: כשמכניסים `oneappreview611@gmail.com` במסך email → מופיע שדה סיסמה במקום OTP
+- Backend: `POST /auth/review-login` — מאמת מייל+סיסמה קבועים, מחזיר JWT
+- Frontend: `AuthScreen.tsx` — זיהוי המייל, מסך password, קריאה ל-endpoint
+- Commits: staging `f03d121`, production `209b026` (cherry-pick)
+
+### ✅ התאמה פיקטיבית לסרטון דמו
+- Match #3901 בין חן #150 ל-Reviewer #311 (status: in_match)
+- כרטיס התאמה פיקטיבי הוכנס עם introSummary, connectionPoints, dateIdea
+- שם user 311 שונה ל-"Reviewer"
+- חסר: Chen מעלה תמונה ל-Reviewer דרך admin
+
+### 🔜 משימה הבאה: דף נחיתה מקצועי
+- דף בית עם מסרים ברורים, לינקים להורדה, צילומי מסך מהאפליקציה
+- דף "איך זה עובד" עם הסבר התהליך
+- דף שאלות נפוצות (FAQ)
+- עיצוב מקצועי ומושך, מותאם למובייל
+- לפתוח סשן חדש עם קריאת CONTEXT של Marketing + Design + Frontend
+- לעבוד על התוכן ביחד עם Chen
+
+### 🔧 פתוח מסשנים קודמים
+- כרטיס בהתאמות קודמות — "ההתאמה שלי" מופיע בסיידבר + תמונה לא ראשית
+- אוטומציה pipeline — pool + matching אוטומטי
+- בדיקת Android לפני פרסום
+
+---
+
+## Session: 2026-12-01/08 (iOS Sync + Gender Fix + Admin UX + Rating Nudges + Stalled Matches)
 
 ### ✅ תיקוני Admin UX (production)
 - **תמונות בהתאמות**: `aspectRatio: "3/4"` + `objectFit: "contain"` — תמונה שלמה במקום חיתוך
