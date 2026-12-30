@@ -37,34 +37,36 @@ export default function LandingPage({ onContinueToBrowser, entryPoint, onEntryPo
   // ═══════════════════════════════════════════════
 
   function DownloadButtons({ dark }: { dark?: boolean }) {
+    const btnStyle = { width: 240, height: 56, borderRadius: 12, display: "flex" as const, alignItems: "center" as const, justifyContent: "center" as const, gap: 12, fontFamily: "inherit" as const, textDecoration: "none" as const };
     return (
-      <div style={{ display: "flex", flexDirection: desktop ? "row" : "column", alignItems: "center", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
         <a href={playStoreUrl} target="_blank" rel="noopener noreferrer" style={{
-          display: "flex", alignItems: "center", justifyContent: "center", gap: 10,
-          padding: "14px 28px", fontSize: 16, fontWeight: 700,
-          background: dark ? "#7b5fa3" : "#1e1b4b", color: "#fff", borderRadius: 14,
-          textDecoration: "none", boxShadow: dark ? "0 4px 14px rgba(123,95,163,0.4)" : "0 4px 14px rgba(30,27,75,0.25)",
+          ...btnStyle, background: dark ? "#fff" : "#000", color: dark ? "#000" : "#fff",
+          boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
         }}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 01-.61-.92V2.734a1 1 0 01.609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-1.252l2.545 1.47a1 1 0 010 1.732l-2.545 1.47-2.532-2.535 2.532-2.137zM5.864 3.455L16.8 9.788l-2.302 2.302-8.634-8.635z" fill="#fff"/></svg>
-          הורידי מ-Google Play
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 01-.61-.92V2.734a1 1 0 01.609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-1.252l2.545 1.47a1 1 0 010 1.732l-2.545 1.47-2.532-2.535 2.532-2.137zM5.864 3.455L16.8 9.788l-2.302 2.302-8.634-8.635z" fill={dark ? "#000" : "#fff"}/></svg>
+          <div style={{ textAlign: "left", direction: "ltr" }}>
+            <div style={{ fontSize: 10, fontWeight: 400, opacity: 0.7, lineHeight: 1.2 }}>GET IT ON</div>
+            <div style={{ fontSize: 17, fontWeight: 700, lineHeight: 1.2 }}>Google Play</div>
+          </div>
         </a>
         <div style={{
-          display: "flex", alignItems: "center", justifyContent: "center", gap: 10,
-          padding: "14px 28px", fontSize: 16, fontWeight: 700,
-          background: dark ? "rgba(255,255,255,0.1)" : "#e2e0ea",
-          color: dark ? "rgba(255,255,255,0.4)" : "#94a3b8",
+          ...btnStyle, background: dark ? "rgba(255,255,255,0.12)" : "#ddd",
+          color: dark ? "rgba(255,255,255,0.45)" : "#999", cursor: "default",
           border: dark ? "1px solid rgba(255,255,255,0.15)" : "none",
-          borderRadius: 14, cursor: "default",
         }}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" fill={dark ? "rgba(255,255,255,0.4)" : "#94a3b8"}/></svg>
-          App Store — בקרוב
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" fill={dark ? "rgba(255,255,255,0.45)" : "#999"}/></svg>
+          <div style={{ textAlign: "left", direction: "ltr" }}>
+            <div style={{ fontSize: 10, fontWeight: 400, opacity: 0.7, lineHeight: 1.2 }}>Coming soon on</div>
+            <div style={{ fontSize: 17, fontWeight: 700, lineHeight: 1.2 }}>App Store</div>
+          </div>
         </div>
         <button onClick={onContinueToBrowser} style={{
-          fontSize: 13, fontWeight: 500, background: "none", border: "none",
+          marginTop: 4, fontSize: 13, fontWeight: 500, background: "none", border: "none",
           color: dark ? "rgba(255,255,255,0.6)" : "#7b5fa3",
           cursor: "pointer", fontFamily: "inherit", textDecoration: "underline", padding: "8px",
         }}>
-          או התחברי דרך הדפדפן
+          המשיכי דרך הדפדפן
         </button>
       </div>
     );
@@ -86,11 +88,11 @@ export default function LandingPage({ onContinueToBrowser, entryPoint, onEntryPo
   // ═══════════════════════════════════════════════
 
   const faqItems = [
-    { q: "מה One עושה אחרת מאפליקציות היכרויות אחרות?", a: "באפליקציות רגילות את גוללת בפרופילים ומקווה לטוב. ב-One, את משוחחת עם AI שלומד להכיר אותך לעומק — את הערכים שלך, סגנון התקשורת, מה שבאמת חשוב לך בקשר. על בסיס זה אנחנו מחפשות עבורך התאמה אמיתית, לא שטחית." },
-    { q: "השיחה עם ה-AI — על מה מדברים?", a: "על מה שמעניין אותך. קריירה, ערכים, מה חשוב לך במערכת יחסים, איך את מתמודדת עם קונפליקטים, מה מצחיק אותך. זו שיחה טבעית בעברית, לא שאלון. ה-AI מקשיב, שואל שאלות המשך, ולומד להכיר אותך." },
-    { q: "כמה זמן לוקחת השיחה?", a: "השיחה הראשית לוקחת בערך 20-30 דקות, אבל את יכולה לעצור ולהמשיך בכל זמן. יש גם שני ערוצים נוספים — בדיקת סגנון חשיבה ובדיקת טעם — שמעמיקים את הפרופיל שלך." },
-    { q: "מה קורה אחרי השיחה?", a: "אנחנו בונות את פרופיל האישיות שלך — תקבלי תובנות על עצמך (טיפוס MBTI, סגנון היקשרות, Big Five ועוד). במקביל, אנחנו מחפשות לך התאמה במאגר. כשנמצא מישהי מתאימה, נשלח לך תמונה שלה לאישור משיכה, ואז כרטיס התאמה אישי." },
-    { q: "כמה זמן לוקח למצוא התאמה?", a: "אנחנו לא מתפשרות על איכות. זה יכול לקחת כמה ימים או כמה שבועות — תלוי במאגר ובמה שאנחנו מחפשות עבורך. נעדכן אותך לאורך כל הדרך." },
+    { q: "מה One עושה אחרת מאפליקציות היכרויות אחרות?", a: "באפליקציות רגילות את גוללת בפרופילים ומקווה לטוב. ב-One, את משוחחת עם AI שלומד להכיר אותך לעומק - את הערכים שלך, סגנון התקשורת, מה שבאמת חשוב לך בקשר. על בסיס זה אנחנו מחפשות עבורך התאמה אמיתית, לא שטחית." },
+    { q: "השיחה עם ה-AI - על מה מדברים?", a: "על מה שמעניין אותך. קריירה, ערכים, מה חשוב לך במערכת יחסים, איך את מתמודדת עם קונפליקטים, מה מצחיק אותך. זו שיחה טבעית בעברית, לא שאלון. ה-AI מקשיב, שואל שאלות המשך, ולומד להכיר אותך." },
+    { q: "כמה זמן לוקחת השיחה?", a: "השיחה הראשית לוקחת בערך 20-30 דקות, אבל את יכולה לעצור ולהמשיך בכל זמן. יש גם שני ערוצים נוספים - בדיקת סגנון חשיבה ובדיקת טעם - שמעמיקים את הפרופיל שלך." },
+    { q: "מה קורה אחרי השיחה?", a: "אנחנו בונות את פרופיל האישיות שלך - תקבלי תובנות על עצמך (טיפוס MBTI, סגנון היקשרות, Big Five ועוד). במקביל, אנחנו מחפשות לך התאמה במאגר. כשנמצא מישהי מתאימה, נשלח לך תמונה שלה לאישור משיכה, ואז כרטיס התאמה אישי." },
+    { q: "כמה זמן לוקח למצוא התאמה?", a: "אנחנו לא מתפשרות על איכות. זה יכול לקחת כמה ימים או כמה שבועות - תלוי במאגר ובמה שאנחנו מחפשות עבורך. נעדכן אותך לאורך כל הדרך." },
     { q: "האם המידע שלי מאובטח?", a: "כן. השיחות שלך נשמרות בצורה מאובטחת ומשמשות רק לבניית פרופיל ההתאמה שלך. אנחנו לא חולקות מידע עם צדדים שלישיים ולא מפרסמות את הנתונים שלך." },
     { q: "זה בחינם?", a: "כן, כרגע One בחינם לחלוטין. אנחנו בגרסה מוקדמת ומתמקדות בבניית קהילה איכותית." },
   ];
@@ -99,22 +101,22 @@ export default function LandingPage({ onContinueToBrowser, entryPoint, onEntryPo
     { num: "1", title: "היכרות לעומק", desc: "אנחנו מנהלות שיחה דינמית כדי להכיר אותך ברמה עמוקה. לא שאלון, אלא שיחה אמיתית שמטרתה להבין מה חשוב לך, איך את מעבדת מידע, מה מניע אותך ומה הציפיות שלך מקשר.", detail: "השיחה מחולקת לשלושה חלקים ממוקדים: צ'אט להיכרות כללית ובחינת דפוסים אישיותיים, ניתוח קוגניטיבי להבנת סגנון החשיבה באמצעות סימולציות, וכיול מדויק של הטעם האישי שלך.", icon: "/landing-icon-chat.png" },
     { num: "2", title: "מיפוי אישיותי", desc: "על בסיס השיחה, המערכת בונה מפה אישיותית ותפיסתית מעמיקה. הניתוח כולל את ערכי הליבה, תכונות האופי, דפוסי התקשורת ומנגנוני הוויסות שלך.", icon: "/landing-icon-insights.png" },
     { num: "3", title: "כניסה למאגר", desc: "ברגע שתמונת המצב שלך מספיק ברורה ומלאה, המאפיינים נכנסים למאגר ההתאמות הפעיל. האלגוריתם סורק ומחשב הצלבות והלימה בינך לבין שאר המשתמשות במערכת.", icon: "/landing-icon-thinking.png" },
-    { num: "4", title: "הלימה ויזואלית", desc: "לפני שמציעים התאמה, המערכת מוודאת שיש הלימה גם ברמת המראה החיצוני. התמונות יישלחו לאישור דיסקרטי של שני הצדדים — רק בשלב הזה.", detail: "בכל שלב אחר, התמונות והפרטים שלכן נותרים חסויים ונעולים לחלוטין." },
-    { num: "5", title: "קבלת ההתאמה", desc: "המערכת מציגה לך התאמה אחת בלבד — האישה בעלת אחוז ההלימה הגבוה ביותר עבורך. אנחנו לא מתפשרות על התאמות בינוניות.", detail: "תקבלי הודעה חגיגית עם הסבר על סיבות החיבור, ותוכלי להתחיל להכיר בצ'אט המשותף.", icon: "/landing-icon-match.png" },
-    { num: "6", title: "ואם לא הצליח?", desc: "אם ניסיתן וגיליתן שזה לא הלך — החיפוש לא נעצר. נחזיר אתכן למאגר עם שיחת דיוק קצרה. כל פידבק מלמד את ה-AI מה נכון לכן לפעם הבאה." },
+    { num: "4", title: "הלימה ויזואלית", desc: "לפני שמציעים התאמה, המערכת מוודאת שיש הלימה גם ברמת המראה החיצוני. התמונות יישלחו לאישור דיסקרטי של שני הצדדים - רק בשלב הזה.", detail: "בכל שלב אחר, התמונות והפרטים שלכן נותרים חסויים ונעולים לחלוטין." },
+    { num: "5", title: "קבלת ההתאמה", desc: "המערכת מציגה לך התאמה אחת בלבד - האישה בעלת אחוז ההלימה הגבוה ביותר עבורך. אנחנו לא מתפשרות על התאמות בינוניות.", detail: "תקבלי הודעה חגיגית עם הסבר על סיבות החיבור, ותוכלי להתחיל להכיר בצ'אט המשותף.", icon: "/landing-icon-match.png" },
+    { num: "6", title: "ואם לא הצליח?", desc: "אם ניסיתן וגיליתן שזה לא הלך - החיפוש לא נעצר. נחזיר אתכן למאגר עם שיחת דיוק קצרה. כל פידבק מלמד את ה-AI מה נכון לכן לפעם הבאה." },
   ];
 
   const theories = [
-    { title: "מודל חמשת הממדים (The Big Five)", desc: "המודל המוביל בפסיכולוגיה לתיאור אישיות. חמישה ממדים — מוחצנות, מצפוניות, נעימות, פתיחות לחוויות ויציבות רגשית — שמנבאים כיצד אדם מתנהג, מתקשר ומתמודד עם אתגרים.", color: "#7b5fa3" },
-    { title: "תיאוריית הערכים של שוורץ", desc: "מודל מחקרי שממפה ערכי ליבה בסיסיים — עצמאות, ביטחון, הישגיות, נדיבות. הלימה בערכים מרכזיים מנבאת יציבות זוגית ארוכת טווח.", color: "#059669" },
-    { title: "סגנון היקשרות (Attachment)", desc: "הדרך שבה את יוצרת ומנהלת קרבה רגשית. הבנת הסגנון שלך — בטוח, חרדתי, נמנע — מאפשרת לנו לחפש התאמה שתתמוך בתחושת ביטחון.", color: "#d97706" },
+    { title: "מודל חמשת הממדים (The Big Five)", desc: "המודל המוביל בפסיכולוגיה לתיאור אישיות. חמישה ממדים - מוחצנות, מצפוניות, נעימות, פתיחות לחוויות ויציבות רגשית - שמנבאים כיצד אדם מתנהג, מתקשר ומתמודד עם אתגרים.", color: "#7b5fa3" },
+    { title: "תיאוריית הערכים של שוורץ", desc: "מודל מחקרי שממפה ערכי ליבה בסיסיים - עצמאות, ביטחון, הישגיות, נדיבות. הלימה בערכים מרכזיים מנבאת יציבות זוגית ארוכת טווח.", color: "#059669" },
+    { title: "סגנון היקשרות (Attachment)", desc: "הדרך שבה את יוצרת ומנהלת קרבה רגשית. הבנת הסגנון שלך - בטוח, חרדתי, נמנע - מאפשרת לנו לחפש התאמה שתתמוך בתחושת ביטחון.", color: "#d97706" },
     { title: "סגנונות תקשורת (MBTI)", desc: "כלי עזר שמפרק את האישיות לממדים של עיבוד מידע וקבלת החלטות, ועוזר למצוא נקודות דמיון והשלמה.", color: "#6366f1" },
-    { title: "פרופיל קוגניטיבי", desc: "ניתוח סגנון החשיבה שלך — איך את מעבדת מידע, מקבלת החלטות ומתמודדת עם אי-ודאות. סימולציות חשיבה ממפות דפוסים מעבר למילים.", color: "#0ea5e9" },
-    { title: "ממדים נוספים", desc: "פרופיל רגשי, דפוסי תקשורת, ניהול קונפליקטים והקשר סוציו-תרבותי — כדי לבנות תמונה שלמה.", color: "#8b5cf6" },
+    { title: "פרופיל קוגניטיבי", desc: "ניתוח סגנון החשיבה שלך - איך את מעבדת מידע, מקבלת החלטות ומתמודדת עם אי-ודאות. סימולציות חשיבה ממפות דפוסים מעבר למילים.", color: "#0ea5e9" },
+    { title: "ממדים נוספים", desc: "פרופיל רגשי, דפוסי תקשורת, ניהול קונפליקטים והקשר סוציו-תרבותי - כדי לבנות תמונה שלמה.", color: "#8b5cf6" },
   ];
 
   return (
-    <div style={{ minHeight: "100dvh", background: "#faf9fe", direction: "rtl", fontFamily: "Arial, sans-serif" }}>
+    <div style={{ minHeight: "100dvh", background: "#faf9fe", direction: "rtl", fontFamily: "'Heebo', Arial, sans-serif" }}>
 
       {/* ═══ NAVBAR ═══ */}
       <nav style={{
@@ -125,7 +127,7 @@ export default function LandingPage({ onContinueToBrowser, entryPoint, onEntryPo
         height: 56, display: "flex", alignItems: "center", justifyContent: "space-between",
       }}>
         <div style={{ display: "flex", alignItems: "center", cursor: "pointer" }} onClick={() => scrollTo("hero")}>
-          <img src="/landing-logo.png" alt="One" style={{ height: 28 }} />
+          <img src="/iconOnly.png" alt="One" style={{ height: 32 }} />
         </div>
 
         {/* Desktop nav */}
@@ -200,10 +202,10 @@ export default function LandingPage({ onContinueToBrowser, entryPoint, onEntryPo
         background: "linear-gradient(180deg, #f5f3ff 0%, #faf9fe 100%)",
         scrollMarginTop: 56,
       }}>
-        <div style={{ maxWidth: 800, margin: "0 auto" }}>
+        <div style={{ maxWidth: 1000, margin: "0 auto" }}>
           <div style={{ display: "flex", flexDirection: desktop ? "row" : "column", alignItems: "center", gap: desktop ? 48 : 0, justifyContent: "center" }}>
             <div style={{ textAlign: desktop ? "right" : "center", flex: 1 }}>
-              <img src="/iconOnly.png" alt="One" style={{ height: desktop ? 60 : 56, marginBottom: 16 }} />
+              <img src="/landing-formal-logo.png" alt="One" style={{ height: desktop ? 60 : 48, marginBottom: 16 }} />
               <h1 style={{ fontSize: desktop ? 36 : 26, fontWeight: 800, color: "#1e1b4b", margin: "0 0 12px", lineHeight: 1.3 }}>
                 היכרויות לנשים<br />שאוהבות נשים
               </h1>
@@ -214,7 +216,9 @@ export default function LandingPage({ onContinueToBrowser, entryPoint, onEntryPo
               <DownloadButtons />
             </div>
             {desktop && (
-              <img src="/landing-women-couple.jpg" alt="" style={{ width: 280, borderRadius: 20, objectFit: "cover" }} />
+              <div style={{ width: 280, height: 280, borderRadius: 20, overflow: "hidden", flexShrink: 0 }}>
+                <img src="/landing-women-couple.jpg" alt="" style={{ width: "100%", height: "160%", objectFit: "cover", objectPosition: "center bottom" }} />
+              </div>
             )}
           </div>
         </div>
@@ -223,13 +227,13 @@ export default function LandingPage({ onContinueToBrowser, entryPoint, onEntryPo
       {/* ═══════════════════════════════════════════
            QUICK OVERVIEW (3 steps with icons)
          ═══════════════════════════════════════════ */}
-      <section style={{ padding: desktop ? "56px 48px" : "48px 24px", maxWidth: 900, margin: "0 auto" }}>
+      <section style={{ padding: desktop ? "56px 48px" : "48px 24px", maxWidth: 1100, margin: "0 auto" }}>
         <h2 style={{ fontSize: desktop ? 28 : 22, fontWeight: 700, color: "#1e1b4b", textAlign: "center", margin: "0 0 8px" }}>בקצרה</h2>
         <p style={{ fontSize: desktop ? 16 : 14, color: "#64748b", textAlign: "center", margin: "0 0 32px" }}>שלושה שלבים פשוטים להתאמה מדויקת</p>
         <div style={{ display: "flex", flexDirection: desktop ? "row" : "column", gap: desktop ? 20 : 16, justifyContent: "center" }}>
           {[
             { icon: "/landing-icon-chat.png", title: "משוחחות", desc: "שיחה טבעית בעברית עם AI שלומד להכיר אותך לעומק." },
-            { icon: "/landing-icon-insights.png", title: "מגלות", desc: "מקבלות מפת אישיות מעמיקה — MBTI, סגנון היקשרות, Big Five ועוד." },
+            { icon: "/landing-icon-insights.png", title: "מגלות", desc: "מקבלות מפת אישיות מעמיקה - MBTI, סגנון היקשרות, Big Five ועוד." },
             { icon: "/landing-icon-match.png", title: "מתחברות", desc: "מקבלות התאמה מדויקת עם כרטיס אישי שמסביר למה דווקא היא." },
           ].map((step, i) => (
             <div key={i} style={{
@@ -252,7 +256,7 @@ export default function LandingPage({ onContinueToBrowser, entryPoint, onEntryPo
            APP SCREENSHOTS
          ═══════════════════════════════════════════ */}
       <section style={{ padding: desktop ? "56px 48px" : "48px 24px", background: "linear-gradient(180deg, #f0edf8 0%, #faf9fe 100%)" }}>
-        <div style={{ maxWidth: 900, margin: "0 auto" }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
           <h2 style={{ fontSize: desktop ? 28 : 22, fontWeight: 700, color: "#1e1b4b", textAlign: "center", margin: "0 0 40px" }}>הצצה לאפליקציה</h2>
 
           {/* Chat */}
@@ -260,7 +264,7 @@ export default function LandingPage({ onContinueToBrowser, entryPoint, onEntryPo
             <PhoneFrame src="/landing-chat.jpeg" alt="דוגמה לשיחה" />
             <div style={{ textAlign: desktop ? "right" : "center", flex: 1 }}>
               <h3 style={{ fontSize: desktop ? 22 : 18, fontWeight: 700, color: "#1e1b4b", margin: "0 0 10px" }}>שיחה, לא שאלון</h3>
-              <p style={{ fontSize: 14, color: "#555", lineHeight: 1.7, margin: 0 }}>ה-AI שלנו מנהל איתך שיחה טבעית בעברית — שואל, מקשיב, ולומד להכיר אותך. לא שאלון ממולא, אלא שיחה אמיתית על מה שחשוב לך בחיים ובקשר.</p>
+              <p style={{ fontSize: 14, color: "#555", lineHeight: 1.7, margin: 0 }}>ה-AI שלנו מנהל איתך שיחה טבעית בעברית - שואל, מקשיב, ולומד להכיר אותך. לא שאלון ממולא, אלא שיחה אמיתית על מה שחשוב לך בחיים ובקשר.</p>
             </div>
           </div>
 
@@ -269,7 +273,7 @@ export default function LandingPage({ onContinueToBrowser, entryPoint, onEntryPo
             <PhoneFrame src="/landing-insights.jpeg" alt="תובנות אישיות" />
             <div style={{ textAlign: desktop ? "right" : "center", flex: 1 }}>
               <h3 style={{ fontSize: desktop ? 22 : 18, fontWeight: 700, color: "#1e1b4b", margin: "0 0 10px" }}>גלי מה שלא ידעת על עצמך</h3>
-              <p style={{ fontSize: 14, color: "#555", lineHeight: 1.7, margin: 0 }}>בסיום השיחה תקבלי מפת אישיות מלאה — טיפוס MBTI, סגנון היקשרות, Big Five, ערכים מובילים ועוד. תובנות אישיות שכתובות בשבילך, לא נוסחאות גנריות.</p>
+              <p style={{ fontSize: 14, color: "#555", lineHeight: 1.7, margin: 0 }}>בסיום השיחה תקבלי מפת אישיות מלאה - טיפוס MBTI, סגנון היקשרות, Big Five, ערכים מובילים ועוד. תובנות אישיות שכתובות בשבילך, לא נוסחאות גנריות.</p>
             </div>
           </div>
 
@@ -278,7 +282,7 @@ export default function LandingPage({ onContinueToBrowser, entryPoint, onEntryPo
             <PhoneFrame src="/landing-matchcard.jpeg" alt="כרטיס התאמה" />
             <div style={{ textAlign: desktop ? "right" : "center", flex: 1 }}>
               <h3 style={{ fontSize: desktop ? 22 : 18, fontWeight: 700, color: "#1e1b4b", margin: "0 0 10px" }}>התאמה שמסבירה את עצמה</h3>
-              <p style={{ fontSize: 14, color: "#555", lineHeight: 1.7, margin: 0 }}>כשנמצא לך התאמה, תקבלי כרטיס אישי שמסביר למה דווקא היא — מה מחבר ביניכן, מה משלים, ומה מעניין לבדוק ביחד.</p>
+              <p style={{ fontSize: 14, color: "#555", lineHeight: 1.7, margin: 0 }}>כשנמצא לך התאמה, תקבלי כרטיס אישי שמסביר למה דווקא היא - מה מחבר ביניכן, מה משלים, ומה מעניין לבדוק ביחד.</p>
             </div>
           </div>
         </div>
@@ -328,7 +332,9 @@ export default function LandingPage({ onContinueToBrowser, entryPoint, onEntryPo
                 המערכת משתמשת בשילוב של AI מתקדם ואלגוריתם התאמה שמצליב בין נתונים על בסיס מודלים פסיכולוגיים והתנהגותיים מוכחים.
               </p>
             </div>
-            <img src="/landing-woman-thinking.jpg" alt="" style={{ width: desktop ? 200 : 160, borderRadius: 16, objectFit: "cover" }} />
+            <div style={{ width: desktop ? 200 : 160, height: desktop ? 200 : 160, borderRadius: 16, overflow: "hidden", flexShrink: 0 }}>
+              <img src="/landing-woman-thinking.jpg" alt="" style={{ width: "100%", height: "160%", objectFit: "cover", objectPosition: "center bottom" }} />
+            </div>
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: desktop ? "1fr 1fr" : "1fr", gap: 16, marginBottom: 32 }}>
@@ -357,14 +363,14 @@ export default function LandingPage({ onContinueToBrowser, entryPoint, onEntryPo
            WHY ONE
          ═══════════════════════════════════════════ */}
       <section style={{ padding: desktop ? "56px 48px" : "48px 24px" }}>
-        <div style={{ maxWidth: 900, margin: "0 auto" }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
           <h2 style={{ fontSize: desktop ? 28 : 22, fontWeight: 700, color: "#1e1b4b", textAlign: "center", margin: "0 0 32px" }}>למה One?</h2>
           <div style={{ display: "grid", gridTemplateColumns: desktop ? "1fr 1fr" : "1fr", gap: 16 }}>
             {[
               { emoji: "🎯", title: "איכות, לא כמות", text: "אנחנו לא מציפות אותך בפרופילים. התאמה אחת מדויקת שווה יותר ממאה סוויפים." },
-              { emoji: "🧠", title: "מבוססת פסיכולוגיה", text: "ניתוח רב-ממדי על בסיס תיאוריות מוכחות — Big Five, סגנון היקשרות, ערכים ועוד." },
+              { emoji: "🧠", title: "מבוססת פסיכולוגיה", text: "ניתוח רב-ממדי על בסיס תיאוריות מוכחות - Big Five, סגנון היקשרות, ערכים ועוד." },
               { emoji: "🔒", title: "פרטיות מלאה", text: "השיחות שלך מאובטחות ומשמשות רק לבניית הפרופיל. לא מפרסמות, לא חולקות." },
-              { emoji: "👩‍❤️‍👩", title: "נבנה עבורנו", text: "One תוכננה מהבסיס עבור נשים שמחפשות נשים — לא התאמה שטחית של אפליקציה קיימת." },
+              { emoji: "👩‍❤️‍👩", title: "נבנה עבורנו", text: "One תוכננה מהבסיס עבור נשים שמחפשות נשים - לא התאמה שטחית של אפליקציה קיימת." },
             ].map((item, i) => (
               <div key={i} style={{
                 display: "flex", gap: 14, alignItems: "flex-start",
@@ -447,7 +453,7 @@ export default function LandingPage({ onContinueToBrowser, entryPoint, onEntryPo
             בזוגיות ורוצה לעזור לנו לאמן את One?{" "}
             <span onClick={() => { localStorage.setItem("one_entry_point", "couples"); if (onEntryPointChange) onEntryPointChange("couples"); onContinueToBrowser(); }} style={{ color: "rgba(255,255,255,0.5)", textDecoration: "underline", cursor: "pointer" }}>כנסי לכאן</span>
           </p>
-          <p style={{ fontSize: 12, color: "rgba(255,255,255,0.3)", margin: 0, letterSpacing: 0.5 }}>One — meet, as you are.</p>
+          <p style={{ fontSize: 12, color: "rgba(255,255,255,0.3)", margin: 0, letterSpacing: 0.5 }}>One - meet, as you are.</p>
         </div>
       </footer>
     </div>
