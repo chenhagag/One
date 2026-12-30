@@ -510,7 +510,21 @@ export default function AuthScreen({ onOtpSuccess, notice, entryPoint, onEntryPo
 
   // ── Main auth screen (Google + email) ──
   return (
-    <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-white px-6" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 24px)" }}>
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-white px-6" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 24px)", position: "relative" }}>
+      {/* Back to landing (web only) */}
+      {!isNative && (
+        <button
+          onClick={() => { sessionStorage.removeItem("one_seen_landing"); setShowLanding(true); }}
+          style={{
+            position: "absolute", top: 20, right: 20,
+            background: "none", border: "none", cursor: "pointer",
+            fontSize: 14, color: "#94a3b8", fontFamily: "inherit",
+            display: "flex", alignItems: "center", gap: 4,
+          }}
+        >
+          <span style={{ fontSize: 18 }}>→</span> חזרה לדף הראשי
+        </button>
+      )}
       {loading && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/80 backdrop-blur-sm">
           <div className="flex flex-col items-center gap-3">
