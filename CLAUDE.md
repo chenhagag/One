@@ -11,7 +11,7 @@
 ### סוכני פיתוח (Management/Dev Agents/)
 | סוכן | תיקייה | סטטוס | אחריות |
 |-------|---------|--------|---------|
-| **Mobile (Capacitor)** | `Dev Agents/Android/` | ✅ | Android (AAB, Google Play) + iOS (עתידי, דורש Mac), Capacitor config |
+| **Mobile (Capacitor)** | `Dev Agents/Android/` | ✅ | Android (AAB, Google Play) + iOS (App Store), Capacitor config, app download banners |
 | **Analysis** | `Dev Agents/Analysis/` | ✅ | מערכת הניתוח: 8 prompt groups, 60+ traits, validation, cognitiveScore, safeOutputLayer (MBTI/Enneagram/Attachment) |
 | **Backend** | `Dev Agents/Backend/` | ✅ | Express server, API routes, DB schema, auth, RAG infrastructure |
 | **Conversation** | `Dev Agents/Conversation/` | ✅ | מערכת השיחה: chatManager, prompts, summarizer, autoAnalysis, NewChat.tsx, ערוצי צ'אט, recommendations |
@@ -60,7 +60,7 @@
 `- [YYYY-MM-DD] [שם סוכן] — תיאור קצר. קבצים: file1.ts, file2.tsx`
 
 ### מתי לגשת לאיזה סוכן
-- "בוא נבנה AAB" / Google Play / iOS / Capacitor → **Mobile (Capacitor)**
+- "בוא נבנה AAB" / Google Play / iOS / App Store / Capacitor / באנרי הורדה → **Mobile (Capacitor)**
 - חידוש Apple client secret / Sign in with Apple secret (פג כל 6 חודשים, הבא ~2027-05-20) → **Mobile (Capacitor)**, הליך מלא: `Management/Dev Agents/Android/APPLE-SIGNIN-SECRET-RENEWAL.md`. לעולם לא להריץ את יצירת ה-secret דרך Claude או להציג אותו בצ'אט — Chen מריצה בטרמינל שלה
 - ניתוח / traits / prompts של analysis / cognitiveScore / safeOutputLayer / MBTI / Enneagram → **Analysis**
 - באג ב-API / שינוי DB / RAG infra → **Backend**

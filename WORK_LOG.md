@@ -8,7 +8,7 @@
 
 | # | משימה | סטטוס | סיבה |
 |---|--------|--------|------|
-| 1 | **דף נחיתה + דפי הסבר משכנעים** | ❌ טרם התחיל | אין הרשמות = אין משמעות לכל השאר |
+| 1 | **דף נחיתה + דפי הסבר משכנעים** | ✅ הושלם | 7 דפים: בית, איך זה עובד, מאחורי הקלעים, כרטיס התאמה, עזרה, יצירת קשר, הצטרפות |
 | 2 | **חוויית המתנה חיה** | ✅ V1 הושלם | כרטיס סטטוס חי, באבלים חכמים, AI חכם יותר |
 | 3 | **אוטומציה של pipeline** | ❌ טרם התחיל | סקיילינג — מייל pool אוטומטי, matching אוטומטי, אישור אנליזה |
 | 4 | **בדיקת אפליקציית Android** | ❌ טרם התחיל | לוודא שהכל עובד לפני פרסום |
@@ -33,7 +33,36 @@
 - **נפרד**: `AGENTS.md` (untracked, ממתין להחלטה); stash ישן `stash@{0}` (למחוק רק באישור); ענף מקומי `backup/staging-pre-sanitize` (לא לדחוף)
 - _Skydive = פיצ'ר של אפליקציית ChatGPT לדסקטופ, לא כלי של Claude_
 
-## Latest Session: 2026-12-21/29 (Rating Nudges Follow-up + App Store Review Login + Demo Match)
+## Latest Session: 2026-12-30/31 (Landing Page + iOS App Store Banners)
+
+### ✅ דף נחיתה מקצועי (staging + production)
+- 7 דפים: בית, איך זה עובד (6 שלבים מפורטים), מאחורי הקלעים (מודלים פסיכולוגיים + בדיקה עם זוגות), כרטיס התאמה (FAQ-style), עזרה, יצירת קשר (טופס + WhatsApp), הצטרפות (App Store + Google Play)
+- עיצוב: Noto Sans/Serif Hebrew fonts, portrait art עם one-ring, איורי נשים, responsive mobile/desktop
+- Header: כפתורי הורדה עם אייקוני Apple/Google Play sticky בכל הדפים
+- FAQ מפורט: 10 שאלות כולל מחיר, זמן המתנה, לוח שבועי, פרטיות שיחות, כרטיס התאמה
+- סקשן "למה בנינו את One" - סיפור ההשראה
+- טופס משוב שומר ל-DB דרך `POST /api/report-bug`
+- קומפוננטות: `LandingPage.tsx` (React multi-page), `landing.css` (scoped under `.landing`)
+- `App.tsx` - full-width layout ל-landing/auth views
+- `AuthScreen.tsx` - כפתור חזרה לדף הנחיתה ממסך ההתחברות
+- `support.html` - כפתור WhatsApp + לינק חזרה
+
+### ✅ באנרי App Store לאייפון (staging + production)
+- App Store אושרה: `https://apps.apple.com/il/app/one-.../id6831169126`
+- `NewChat.tsx` - 3 באנרים מקבילים ל-Google Play:
+  - מסך הבית: באנר dismissible "One זמינה גם ב-App Store!"
+  - פוטר: לינק "זמינה גם ב-App Store" עם אייקון Apple
+  - הגדרות: כרטיס "האפליקציה שלנו" עם כפתור App Store
+- כל הבאנרים מזהים iPhone/iPad לפי user agent, לא מוצגים באפליקציה הנייטיבית
+
+### 🔧 פתוח מסשנים קודמים
+- אוטומציה pipeline - pool + matching אוטומטי
+- בדיקת Android לפני פרסום
+- כיול תמונות femininity
+
+---
+
+## Session: 2026-12-21/29 (Rating Nudges Follow-up + App Store Review Login + Demo Match)
 
 ### ✅ תזכורות דירוג ידניות
 - סקירת 21 התאמות ממתינות לדירוג — מיפוי מי קיבלה תזכורת ומתי

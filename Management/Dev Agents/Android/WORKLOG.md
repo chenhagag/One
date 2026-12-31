@@ -1,6 +1,23 @@
 # Mobile (Capacitor) Agent — Work Log
 
-## Latest: 2026-12-23/29 — בדיקת push token באייפון + App Store: build 4 ב-Waiting for Review
+## Latest: 2026-12-31 — App Store אושרה + באנרי הורדה לאייפון
+
+**סיכום**: אפליקציית iOS אושרה ב-App Store (`id6831169126`). נוספו באנרי הורדה לאייפון במקביל לבאנרי Google Play הקיימים.
+
+### ✅ App Store live
+- לינק: `https://apps.apple.com/il/app/one-היכרויות-לנשים/id6831169126`
+- כפתור הורדה פעיל בדף הנחיתה (דף הצטרפות + header כל הדפים)
+
+### ✅ באנרי App Store באפליקציה (staging + production)
+- `NewChat.tsx` - 3 באנרים מקבילים ל-Google Play הקיימים:
+  - מסך הבית: באנר dismissible "One זמינה גם ב-App Store!" (localStorage `appstore_banner_dismissed_<userId>`)
+  - פוטר: לינק "זמינה גם ב-App Store" עם אייקון Apple
+  - הגדרות: כרטיס "האפליקציה שלנו" עם כפתור App Store
+- כולם מזהים iPhone/iPad לפי user agent, לא מוצגים באפליקציה הנייטיבית
+
+---
+
+## Session: 2026-12-23/29 — בדיקת push token באייפון + App Store: build 4 ב-Waiting for Review
 
 **סיכום**: מחזור ה-push token באייפון עבר מקצה לקצה בפרודקשן. builds 1–3 נדחו ב-processing עם ITMS-90129 (bundle name / display name תפוס). build 4, עם השם "One - forwomen" מתחת לאייקון, עבר processing, הוגש ל-App Store review ב-2026-12-24, וסטטוסו **Waiting for Review**.
 
