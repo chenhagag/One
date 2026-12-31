@@ -4,6 +4,7 @@ import { saveSupabaseTokens } from "./lib/api";
 import { isNativeApp, getOAuthRedirectUrl, getApiBaseUrl, getPlatform } from "./lib/platform";
 import { Browser } from "@capacitor/browser";
 import PWAInstallFlow from "./PWAInstallFlow";
+import LandingPage from "./LandingPage";
 import type { User } from "./App";
 
 interface AuthScreenProps {
@@ -266,146 +267,17 @@ export default function AuthScreen({ onOtpSuccess, notice, entryPoint, onEntryPo
   }
 
   // ── Landing page — before auth ──
-  const isForWomen = entryPoint !== "main";
-
   if (showLanding) {
-    // Steps content — different for forwomen vs general
-    const landingSteps = isForWomen ? [
-      { num: "1", text: "משוחחות עם ה-AI שלנו - מי את, מה חשוב לך בקשר, מה את מחפשת." },
-      { num: "2", text: "מקבלות תובנות: בסיום השיחה, תקבלי מפת אישיות מעמיקה - סגנון היקשרות, טיפוס MBTI, אניאגרם ועוד." },
-      { num: "3", text: "נכנסות למאגר: אנחנו בונות את הניתוח שלך ומדייקות את מה שאנחנו מחפשות עבורך, על בסיס תיאוריות פסיכולוגיות מוכחות." },
-      { num: "4", text: "ממתינות להתאמה: אנחנו לא מתפשרות על התאמות בינוניות. זה עשוי לקחת קצת זמן, אבל אנחנו מחפשות איכות, לא כמות." },
-      { num: "5", text: "מוודאות משיכה: כשתעלה התאמה פוטנציאלית, נשלח לך תמונה שלה - כדי לוודא שיש גם חיבור ויזואלי." },
-      { num: "6", text: "מתחילות להכיר: לאחר שקלול סופי, תקבלי את ההתאמה המדויקת ביותר עבורך - פנימית וחיצונית - ותוכלי לצאת לדרך." },
-    ] : [
-      { num: "1", text: "מנהלים שיחה: משוחחים עם ה-AI שלנו - מי אתם, מה חשוב לכם בקשר, מה אתם מחפשים." },
-      { num: "2", text: "מקבלים תובנות: בסיום השיחה, תקבלו מפת אישיות מעמיקה הרלוונטית למערכות יחסים (סגנון היקשרות, טיפוס MBTI, אניאגרם ועוד)." },
-      { num: "3", text: "נכנסים למאגר: אנחנו בונים את הניתוח שלכם ומדייקים את מה שאנחנו מחפשים עבורכם, על בסיס תיאוריות פסיכולוגיות מוכחות ונתונים של זוגות אמיתיים." },
-      { num: "4", text: "ממתינים להתאמה: אנחנו לא מתפשרים על התאמות בינוניות, זה עשוי לקחת קצת זמן, אבל אנחנו מחפשים איכות, לא כמות." },
-      { num: "5", text: "מוודאים משיכה: ברגע שתעלה התאמה פוטנציאלית, נשלח לכם תמונה שלהם לאישור, כדי לוודא שיש גם חיבור ויזואלי ומשיכה." },
-      { num: "6", text: "מתחילים להכיר: לאחר שקלול סופי של כל הנתונים, תקבלו את ההתאמה המדויקת ביותר עבורכם - פנימית וחיצונית - ותוכלו לצאת לדרך." },
-    ];
-
     return (
-      <div style={{
-        minHeight: "100dvh",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundImage: "linear-gradient(rgba(255,255,255,0.35), rgba(255,255,255,0.35)), url(/background.png)",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        padding: "32px 28px",
-      }}>
-        <div style={{
-          display: "flex", flexDirection: "column", alignItems: "center",
-          maxWidth: 480, width: "100%", direction: "rtl",
-        }}>
-          <img src="/iconOnly.png" alt="One" style={{ height: 56, objectFit: "contain", marginBottom: 16 }} />
-
-          <h2 style={{ fontSize: 20, fontWeight: 700, color: "#1a1a2e", margin: "0 0 8px", textAlign: "center" }}>
-            {isForWomen ? "ברוכות הבאות ל-One" : "ברוכים הבאים ל-One"}
-          </h2>
-          {isForWomen && (
-            <p style={{ fontSize: 14, color: "#6b5b8a", textAlign: "center", margin: "0 0 20px", lineHeight: 1.6 }}>
-              מערכת התאמה מבוססת AI, עבור נשים שמחפשות נשים.
-            </p>
-          )}
-          {!isForWomen && <div style={{ marginBottom: 12 }} />}
-          <p style={{ fontSize: 14, fontWeight: 600, color: "#1a1a2e", margin: "0 0 6px", textAlign: "right", width: "100%" }}>
-            איך זה עובד?
-          </p>
-          {isForWomen && (
-            <p style={{ fontSize: 13, color: "#555", lineHeight: 1.6, margin: "0 0 14px", textAlign: "right", width: "100%" }}>
-              נעבור יחד תהליך היכרות באמצעות שיחה, ובסיומו המערכת תחפש עבורך מישהי שמתאימה לך באמת, על בסיס התאמה פסיכולוגית ואישיותית עמוקה.
-            </p>
-          )}
-          <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 }}>
-            {landingSteps.map(step => (
-              <div key={step.num} style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-                <span style={{
-                  width: 24, height: 24, borderRadius: "50%", background: "#8b7ba8", color: "#fff",
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  fontSize: 12, fontWeight: 700, flexShrink: 0, marginTop: 1,
-                }}>{step.num}</span>
-                <p style={{ fontSize: 13, color: "#2a2a3e", lineHeight: 1.6, margin: 0 }}>{step.text}</p>
-              </div>
-            ))}
-          </div>
-          <p style={{ fontSize: 14, color: "#2a2a3e", textAlign: "center", margin: "0 0 12px", lineHeight: 1.6 }}>
-            בהצלחה,<br />צוות One
-          </p>
-          <p style={{ fontSize: 12, color: "#888", textAlign: "center", margin: "0 0 24px", lineHeight: 1.7 }}>
-            {isForWomen ? "נתקלתן בבעיה? דווחי לנו" : "נתקלתם בבעיה? דווחו לנו"}{" "}
-            <a href="mailto:one-support@googlegroups.com" style={{ color: "#8b7ba8", fontWeight: 600 }}>במייל</a>
-            {" "}או{" "}
-            <a href="https://wa.me/972549037400" target="_blank" rel="noopener noreferrer" style={{ color: "#8b7ba8", fontWeight: 600 }}>בווטסאפ</a>
-          </p>
-          <button
-            onClick={() => {
-              sessionStorage.setItem("one_seen_landing", "1");
-              setShowLanding(false);
-              if (!isNative && isMobile && !isStandalone) setShowPWAInstall(true);
-            }}
-            style={{
-              width: "100%", maxWidth: 320, padding: "14px 24px", fontSize: 16, fontWeight: 600,
-              background: "#1a1a2e", color: "#fff", border: "none", borderRadius: 14,
-              cursor: "pointer", fontFamily: "inherit", marginBottom: 8,
-            }}
-          >
-            {isAndroid && !isNative
-              ? (isForWomen ? "המשיכי בדפדפן" : "המשך בדפדפן")
-              : (isForWomen ? "המשיכי לאפליקציה" : "המשך לאפליקציה")}
-          </button>
-          {isAndroid && !isNative && (
-            <a
-              href="https://play.google.com/store/apps/details?id=io.joinone.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-                width: "100%", maxWidth: 320, padding: "12px 24px", fontSize: 14, fontWeight: 600,
-                background: "#fff", color: "#1a1a2e", border: "1px solid #e5e7eb", borderRadius: 14,
-                cursor: "pointer", fontFamily: "inherit", marginBottom: 8, textDecoration: "none",
-              }}
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 01-.61-.92V2.734a1 1 0 01.609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-1.252l2.545 1.47a1 1 0 010 1.732l-2.545 1.47-2.532-2.535 2.532-2.137zM5.864 3.455L16.8 9.788l-2.302 2.302-8.634-8.635z" fill="#1a1a2e"/></svg>
-              {isForWomen ? "הורידי את האפליקציה" : "הורד את האפליקציה"}
-            </a>
-          )}
-          {isForWomen && (
-            <p style={{ fontSize: 13, color: "#888", textAlign: "center", margin: "20px 0 0", lineHeight: 1.7 }}>
-              בזוגיות ורוצה לעזור לנו לאמן את One?{" "}
-              <span
-                onClick={() => {
-                  localStorage.setItem("one_entry_point", "couples");
-                  if (onEntryPointChange) onEntryPointChange("couples");
-                  sessionStorage.setItem("one_seen_landing", "1");
-                  setShowLanding(false);
-                }}
-                style={{ color: "#8b7ba8", fontWeight: 600, textDecoration: "underline", cursor: "pointer" }}
-              >כנסי לכאן</span>
-            </p>
-          )}
-          <a
-            href="https://www.instagram.com/joinone.oneapp"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#8b7ba8", textDecoration: "none", fontSize: 13, fontWeight: 600, margin: "16px 0 0" }}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-            </svg>
-            עקבו אחרינו
-          </a>
-          <p style={{ fontSize: 13, color: "#999", textAlign: "center", margin: "12px 0 0", letterSpacing: 0.5 }}>
-            One - Meet, as you are.
-          </p>
-        </div>
-      </div>
+      <LandingPage
+        onContinueToBrowser={() => {
+          sessionStorage.setItem("one_seen_landing", "1");
+          setShowLanding(false);
+          if (!isNative && isMobile && !isStandalone) setShowPWAInstall(true);
+        }}
+        entryPoint={entryPoint}
+        onEntryPointChange={onEntryPointChange}
+      />
     );
   }
 
@@ -638,7 +510,21 @@ export default function AuthScreen({ onOtpSuccess, notice, entryPoint, onEntryPo
 
   // ── Main auth screen (Google + email) ──
   return (
-    <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-white px-6" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 24px)" }}>
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-white px-6" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 24px)", position: "relative" }}>
+      {/* Back to landing (web only) */}
+      {!isNative && (
+        <button
+          onClick={() => { sessionStorage.removeItem("one_seen_landing"); setShowLanding(true); }}
+          style={{
+            position: "absolute", top: 20, right: 20,
+            background: "none", border: "none", cursor: "pointer",
+            fontSize: 14, color: "#94a3b8", fontFamily: "inherit",
+            display: "flex", alignItems: "center", gap: 4,
+          }}
+        >
+          <span style={{ fontSize: 18 }}>→</span> חזרה לדף הראשי
+        </button>
+      )}
       {loading && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/80 backdrop-blur-sm">
           <div className="flex flex-col items-center gap-3">

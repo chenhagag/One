@@ -1,6 +1,92 @@
 # Mobile (Capacitor) Agent — Work Log
 
-## Latest: 2026-12-03/14 — Sign in with Apple (staging) + Push iOS (production)
+## Latest: 2026-12-23/29 — בדיקת push token באייפון + App Store: build 4 ב-Waiting for Review
+
+**סיכום**: מחזור ה-push token באייפון עבר מקצה לקצה בפרודקשן. builds 1–3 נדחו ב-processing עם ITMS-90129 (bundle name / display name תפוס). build 4, עם השם "One - forwomen" מתחת לאייקון, עבר processing, הוגש ל-App Store review ב-2026-12-24, וסטטוסו **Waiting for Review**.
+
+### ⏭️ איפה עצרנו (2026-12-29, סוף סשן) — להמשך בסשן חדש
+- **App Store**: build 4 (1.0) ב-Waiting for Review. Apple ביקשה מידע לפי Guideline 2.1 (מטרה וקהל, גישה/הדגמה, שירותי צד ג', אזורים, תוכן מוסדר, תשלומים) + סרטון ממכשיר פיזי. **עדיין לא נענה**. הסרטון — בנפרד, אחר כך
+- **Git — מצב מפוצל, לטפל בזהירות לפני כל push**:
+  - מקומית `staging` = `8cce7a6`, ↑4 מול GitHub: `2a8aa60` (build 3), `d871219` (build 4 — **תואם בדיוק לארכיון שהוגש**), `490ab24` (docs), `8cce7a6` (keystore redaction). **לא נדחפו** — ה-source של build 4 עדיין לא מגובה ב-GitHub
+  - GitHub `staging` = `f03d121` ו-`main` = `209b026` (↓1 בכל ענף): commit מה-Dell, 2026-12-28 — "App Store review: password login for test account" (`AuthScreen.tsx` + `backend/src/index.ts` + docs). נדחף ל-`main` → **כבר בפרודקשן**. לא נבדק כאן
+  - **צפוי conflict ב-`WORK_LOG.md`** (סביב שורה 25): ה-commit מה-Dell החליף את בלוק הסטטוס של 12-23/24 בסקשן ישן יותר (12-01/08). ב-merge לשמור את שני הצדדים. הקבצים האחרים לא חופפים
+  - הצעה: לסנכרן מקומית את `staging` עם `origin/staging` (merge, לא rebase — ה-4 commits לא פורסמו, אבל merge פשוט יותר), לפתור את `WORK_LOG.md`, ואז push ל-`staging` בלבד. **לא לגעת ב-`main` בזמן ה-review** (push ל-main = deploy לפרודקשן)
+  - `main` מקומי = `38eb364` (ישן, ↓1, לא משנה כלום)
+  - נשארים מקומית: `AGENTS.md` (untracked — מכיל שורת גישת admin ושמות DB hosts, לא להעלות כמו שהוא), `stash@{0}` ישן, ענף `backup/staging-pre-sanitize` (לא לדחוף; למחוק כשלא צריך)
+  - הארכיונים ב-`~/Library/Developer/Xcode/Archives/` קיימים רק ב-Mac הזה — לגבות ידנית
+- **build 4 ↔ פרודקשן (אומת 2026-12-24)**: הארכיון מצביע ל-`https://joinone.io` (`cleartext:false`). קוד ה-backend/web זהה בין `main` ל-`staging` (לפני ה-commit מה-Dell). השינויים ב-iOS לא משפיעים על Railway (ה-build בונה רק `frontend` ו-`backend`). `/health`, דף הבית, AASA (applinks + webcredentials ל-`H3652VHKL4.io.joinone.app`), `/api/auth/exchange-code` (400 על בקשה ריקה), `privacy.html`, `delete-account.html` — תקינים. **אין צורך ב-deploy** בשביל ה-review
+- **בדיקת מוכנות ל-App Review (קוד, לקריאה בלבד)**:
+  - קהל: בקוד אין הגבלה לנשים שמחפשות נשים (מגדר man/woman, מחפש/ת man/woman/both, מסלולי `main`/`forwomen`). **צריך החלטה** מה לכתוב ל-Apple
+  - התאמות, כרטיס וצ'אט ידניים (pool + שליחה ע"י admin) → בודק חדש לא יראה אותם. צריך **demo account עם התאמה מוכנה** (משתמשי בדיקה בלבד). ה-password login מה-Dell כנראה נועד לזה — לבדוק
+  - Sign in with Apple לחשבון חדש לגמרי ב-build 4 — לא נבדק
+  - מחיקת חשבון: קיימת באפליקציה (Settings) + דף web. **Apple revoke לא פעיל** (5 משתני env חסרים ב-Railway; הוספה מאתחלת את הפרודקשן) — החלטה
+  - שירותים שנמצאו בקוד: OpenAI, Supabase, Firebase FCM → APNs, Resend, Google/Apple OAuth, Railway. אין SDK תשלומים/StoreKit. מילים כמו "מנוי"/"₪" ב-`App.tsx`/`AuthCallback.tsx` — ההקשר לא נבדק (נחסם ע"י privacy plugin, לא נעקף)
+  - אזורים: אין חסימה גאוגרפית, אבל מיקום לפי 9 אזורים בישראל וממשק עברי בלבד
+  - הטענה "תובנות אחרי השלמת שיחה" — חלקית: AI נותן תובנה אחת בסגירה; מסך התובנות המלא נכתב ידנית
+  - לא אומת: בעלות על לוגו/עיצובים, התמונות ב-`frontend/public/demo/`, מדינות זמינות ב-ASC, הגבלת הרשמה ב-`auth.ts` (נחסם)
+  - טיוטת Review Notes באנגלית הוכנה בסשן (עם placeholders לקהל, demo account ובעלות) — לא נשמרה בריפו; לנסח מחדש אחרי ההחלטות
+- **לבדיקה ידנית / החלטה**: קהל יעד; מדינות; demo account + התאמה; בדיקת Apple sign-up חדש; Apple revoke לפני/אחרי review; תמונות demo; סרטון
+
+### בדיקת push באייפון (פרודקשן, חשבון בדיקה) — נצפה
+- נבדק במכשיר iPhone פיזי, מול `push-status` ב-admin. ערכי token לא הוצגו
+- Baseline, לפני כניסה: push מופעל בחשבון, אין מכשירים רשומים
+- (1) כניסה ב-Google → נוספה שורת `ios` אחת, `granted`. לא הופיעו דיאלוג הרשאה או הודעת שגיאה
+- (2) sign-out → השורה נמחקה מהשרת, בלי הודעת שגיאה
+- (3) כניסה חוזרת ב-Google בלי לסגור את האפליקציה (אושר מפורשות) → נוספה שורת `ios` חדשה, `granted`. הקוד מראה ש-Google OAuth ב-iOS לא טוען מחדש את ה-WebView (`Browser.open` + deep link), כך שזה בדק בפועל re-registration באותה session (התיקון של `0622567`)
+- (4) התראת בדיקה אחת דרך הכפתור "שלח התראה" ב-admin (push עם email fallback; אין ב-UI אפשרות push-only) → ה-admin הראה "נשלח — פוש", הבאנר הגיע כשהאפליקציה ברקע, והקשה פתחה את האפליקציה
+- הערות: פערים במספור השורות = sequence גלובלי, לא ממצא. לפעמים יש שתי קריאות רישום אחרי כניסה (`App.tsx` + `NewChat.tsx`) — תקין, נשארת שורה אחת
+- Android: לא נבדק בסשן הזה (נבדק קודם). לא נבדקו: התראה ב-foreground, התראות עם ניווט למסך
+
+### שינויים ב-iOS
+- `TARGETED_DEVICE_FAMILY` "1,2" → `1` (iPhone בלבד; iPad בהמשך)
+- `App/PrivacyInfo.xcprivacy` חדש: `NSPrivacyTracking=false`, tracking domains ריק, `NSPrivacyAccessedAPITypes` ריק (קוד האפליקציה ו-5 הפלאגינים לא משתמשים ב-required-reason APIs). נרשם ב-Resources. בלי `NSPrivacyCollectedDataTypes` — ממתין להחלטות
+- `CURRENT_PROJECT_VERSION` 1 → 2
+- `Info.plist`: `CFBundleName` `$(PRODUCT_NAME)` → `One`. `CFBundleDisplayName` נשאר `One`. נוסו מקומית ולא נבחרו: "One - היכרויות לנשים" (נחתך בסימולטור והסדר העברי-אנגלי השתבש) ו-"One לנשים"
+- לא שונו: bundle ID, `PRODUCT_NAME`/target `App`, `ITSAppUsesNonExemptEncryption` (לא קיים)
+
+### Builds
+- נבנו רק מחבילות cached, בלי provisioning updates, חתומים לפיתוח. החתימה להפצה נעשתה ב-Xcode Organizer
+- build 1 (`CFBundleDisplayName`=One, `CFBundleName`=App) → הועלה, נדחה עם ITMS-90129
+- build 2 (One/One) → הועלה, נדחה שוב עם ITMS-90129. Apple לא מציינת איזה שם או רכיב מתנגש
+- build 3 (`CFBundleDisplayName`=One, `CFBundleName`=One - forwomen) → נדחה שוב עם ITMS-90129. מכאן ש-`CFBundleName` לא היה הגורם
+- build 4 (`CFBundleDisplayName`=`CFBundleName`=One - forwomen, 14 תווים, מוצג במלואו בסימולטור) → **עבר processing בלי ITMS-90129** והוגש ל-review. מסקנה (לא אושרה ע"י Apple): הגורם היה display name "One". שם האפליקציה ב-App Store לא שונה
+- אין שמות מקומיים ואין nested bundles חשודים (רק `Cordova.framework` מגדיר display name, "Cordova"). ההנחה ש-"One" עצמו תפוס — לא מוכחת
+- כל build ב-commit משלו: ה-commits של iOS תואמים בדיוק ל-builds 1–4
+- הצעד הבא: לחכות לתוצאת ה-review של build 4. אם רוצים לחזור ל-"One" — רק דרך Apple Developer Support
+
+### הצפנה (export compliance)
+- בדיקה סטטית של build 4: אין ספריית crypto מוטמעת (OpenSSL/BoringSSL וכו'); השימושים היחידים הם של מערכת ההפעלה — `CC_SHA1` (FirebaseInstallations, hashing), `SecTrustEvaluateWithError` (GoogleUtilities, TLS), `CC_SHA256` (Capacitor AppUUID, hashing). קוד האפליקציה והפלאגינים — בלי crypto
+- הראיות תומכות ב-"None of the algorithms mentioned above". התשובה ב-ASC ניתנה ע"י בעלת החשבון. הנוסח המדויק של Apple לא אומת (הדפים נטענו חלקית)
+
+### פתוח (follow-up אחרי ההגשה)
+- תוצאת ה-review של build 4
+- App Privacy: פורסמו 14 סוגים, בלי tracking. פערים לבדיקה: Device ID לא מוצהר (push token מקושר למשתמש), Performance Data בלי ראיה לאיסוף, Sensitive Info מסומן לשיווק, CustomerSupport, עיר כ-CoarseLocation. בדיקת הקישור של `/log-error` ו-`page_views` למשתמש נחסמה ע"י privacy plugin — לא נעקפה
+- Age rating: Age Assurance=Yes מול גיל מוצהר בלבד (≥18) — ספק. UGC=No גבולי
+- Apple revoke: הקוד בפרודקשן (`a140f9e`), לא פעיל — חסרים 5 משתני `APPLE_SIWA_*`/`APPLE_TOKEN_ENC_KEY` ב-Railway, ואחריהם בדיקה ב-staging עם Apple ID נפרד. פער: ה-fallback ב-`/auth/exchange-code` לא שומר token — תיקון לא בוצע (החומר נחסם)
+- סיכון 4.2 (האפליקציה טוענת את `joinone.io`) — לציין פיצ'רים native ב-review notes. demo account, צילומים, URLs — לא נבדקו
+- Android keystore redaction — טיפול נפרד
+
+## Latest: 2026-12-03/14 — Sign in with Apple + Push iOS + Push prompt fix (production)
+
+### ⏭️ איפה עצרנו (2026-12-14 ערב) — להמשך
+- **פרודקשן**: `main` = `38eb364` (נפרס, אומת): `a140f9e` (iOS + Apple + AASA) + `08e04d9`/`38eb364` (תיקון push prompt + sign-out). Chen: "נראה תקין"
+- **staging**: GitHub = `2313d02`; מקומית `0622567` (↑1) — **לא נדחף**. לדחוף מ-GitHub Desktop (staging → Push origin ↑1)
+- **אייפון (iPhone 11 — UDID ב-Xcode → Window → Devices, לא בריפו הציבורי)**: מותקן build פרודקשן (`joinone.io`, אייקון 78%, Firebase). "Allow Notifications" הופעל מחדש ע"י Chen. נתוני origin של staging נשארו בקונטיינר (לא בשימוש)
+- **בדיקה שטרם תועדה**: sign-in → `ios` token חדש ב-`push-status`; sign-out → נמחק מהשרת בלי "החיבור שלך פג תוקף"; sign-in שוב בלי לסגור → token חדש; אותו דבר ב-Android. רק אחרי זה לסמן את תיקון `0622567` כמאומת
+- **לא committed (מקומי)**: worklogs + CHANGES-QUEUE; redaction של keystore (`CONTEXT.md` שורת Password + שורה ב-`WORK_LOG.md`) — נפרד, לא לערבב
+- **Rollback לתיקון ה-push**: Railway → Deployments → deployment של `a140f9e` → Rollback, או `git revert 38eb364 08e04d9` ב-main
+- **stash ישן**: `stash@{0}: ios-apple-signin-wip` — תוכנו כבר הוחל, אפשר למחוק באישור
+
+### Push prompt fix (2026-12-14) — staging `2313d02` + `0622567`, פרודקשן `08e04d9` + `38eb364`
+- **הבאג**: ה-prompt "נרצה לעדכן אותך כשיש..." הבהב ~שנייה ונעלם (Android + iOS) — הוחלט לפי `recommendations.push_notifications` שעוד לא נטען ברינדור הראשון, ו-`push_prompt_done` נשמר רק בלחיצה על כפתור
+- **התיקון**: לפי הרשאת המכשיר (`checkPermissions`): `prompt` → ה-prompt של One נשאר עד בחירה, ורק "כן" מפעיל את דיאלוג מערכת ההפעלה (`App.tsx` אחרי התחברות משתמש ב-`registerPushIfGranted()` שלא שואל); `granted` → רישום שקט; `denied` (+ Android 13 `prompt-with-rationale`) → באנר כתום קבוע "🔕 ההתראות של One כבויות במכשיר הזה" — iOS: כפתור `app-settings:` (אומת בקוד Capacitor: `UIApplication.shared.open`), Android: הוראות כתובות (פתיחת הגדרות דורשת plugin נייטיב + build חדש). בדיקה מחדש בחזרה לאפליקציה (`appStateChange`)
+- listeners של push נרשמים פעם אחת ולפני `register()`
+- **backend**: `/push/sync-permission` עם `token` → מעדכן רק את ה-token של המכשיר; `push_notifications=FALSE` רק כשאין אף מכשיר `granted` (קודם מכשיר אחד כיבה push לכל המכשירים). בלי token → התנהגות ישנה
+- **`0622567`**: sign-out ממתין (עד 3 שנ', מיידי בווב) ל-`/push/unregister` לפני ניקוי ה-session — קודם הבקשה יצאה בלי auth, קיבלה 401 (וגם "session-expired" מיותר) והשרת השאיר את ה-token; ואיפוס `listenersAdded` אחרי `removeAllListeners` (רגרסיה מ-`2313d02`: token חדש לא דווח אחרי sign-in חוזר)
+- **נבדק ב-staging (אייפון, build staging, אחרי מחיקה = "never asked")**: ה-prompt מופיע ונשאר; "כן" → דיאלוג; Don't Allow → באנר כתום. נמצא שכיבוי חלקי בהגדרות iOS (בלי "Allow Notifications") עדיין מדווח `granted` → אין באנר (מגבלת iOS/Capacitor)
+- **לא נבדק ב-staging (חוסם שליחה)**: מסירה רב-מכשירית ו-email fallback. תוכנית בדיקה בפרודקשן על החשבון של Chen בלבד: (A) iPhone denied + Android granted → `push_enabled` נשאר true, push מגיע רק ל-Android; (B) שני המכשירים denied → `push_enabled` false, הודעת admin מגיעה במייל (📧). לשחזר אחרי. מגבלה ידועה: כיבוי בהגדרות בלי לפתוח את האפליקציה — ה-backend לא יודע, FCM מדווח הצלחה, אין מייל
+- **Email fallback (נבדק בקוד)**: `notifyUser` = push או מייל (לא שניהם); מייל רק כש-push נכשל לכל ה-tokens או כשאין token `granted`. `sendPushOnly` (admin push-only) — בלי fallback
+
 
 ### מה הוגדר
 - **Apple Developer**: Services ID `io.joinone.app.web` (Primary App ID `io.joinone.app`, Team `H3652VHKL4`). Domains: `auth.joinone.io` + `mzomxyoryhswqlrkuita.supabase.co`. Return URLs: `https://auth.joinone.io/auth/v1/callback` + `https://mzomxyoryhswqlrkuita.supabase.co/auth/v1/callback`. Key ID `QDWKJGYC5Q` (Sign in with Apple)
@@ -86,6 +172,25 @@ Supabase OAuth (PKCE) בתוך SFSafariViewController → Apple → `https://aut
 - **ממצא**: `appleid.apple.com/auth/revoke` מחזיר 200 גם ל-client/token מזויפים → לפני revoke מאמתים ב-`/auth/token` (refresh). גם שם client מזויף + token מזויף מחזיר `invalid_grant` (לא `invalid_client`) → במקרה כזה ה-token נשמר לניסיון חוזר. הוכחה סופית: One נעלם מ-"Sign in with Apple" של ה-Apple ID
 - בדיקות מקומיות: tsc backend ✅, vite build ✅, round-trip הצפנה + דחיית ciphertext משובש ✅, client secret ES256 עם מפתח זמני ✅
 - **אומת 2026-12-14**: Supabase **מחזיר `provider_refresh_token`** ב-PKCE exchange של Apple (סקריפט מקומי, כניסה עם חשבון הבדיקה הקיים של Chen דרך `http://localhost:3000/auth/callback`; הודפסו רק present/length/שמות שדות). HTTP 200, provider=apple, email=relay. ה-session הזמני נסגר (`logout?scope=local` → 204). לא נקרא backend של One, לא נמחק/בוטל דבר
+
+### נפרס ל-staging (2026-12-14)
+- `c19f655` (אייקון/splash/plist build step) + `fbf5955` (Apple revoke + AASA) נדחפו ע"י Chen ל-staging; Railway פרס תוך ~2 דק' (bundle `index-BBg1qcKX.js`, מכיל `__oauth_provider`, כפתור Apple רק native iOS). `/health` 200
+- AASA staging: `application/json`, `components: []`. פרודקשן ללא שינוי (bundle `index-BwO69QtY.js`, AASA sha `4635a33a…`, `TEAM_ID`, `*`)
+- Apple capture/revoke לא פעילים (אין `APPLE_SIWA_*`). טרם: בדיקת לוגים/טבלה ב-Railway, כניסה ב-staging (web + iOS)
+
+### נפרס לפרודקשן (2026-12-14)
+- `main` = `a140f9e`: `8db5d7d` (שרץ בפרודקשן לפי Railway) + 4 cherry-picks זהים בתוכן ל-`4a3ee11`, `c277ed1`, `c19f655`, `fbf5955` (נבנה ב-worktree, בלי קונפליקטים, עץ זהה ל-staging, tsc + vite build ✅). נדחף ע"י Chen מ-GitHub Desktop (fast-forward, בלי force). `70abae68` ב-Railway = deployment ID, לא commit. הענף `capacitor-apple` ב-GitHub = ענף ישן מיולי, לא רלוונטי
+- אחרי deploy: bundle `index-BBg1qcKX.js` (כמו staging), `/health` 200, Google + email + Apple רק ב-native iOS, Google/Apple authorize → 302, AASA `application/json` + `components: []` + `H3652VHKL4`, `assetlinks.json` (Android) 200 ללא שינוי. Apple capture/revoke לא פעילים (אין משתני Railway)
+- build פרודקשן חדש (אייקון 78%) הותקן על האייפון; WebView origin פעיל = `joinone.io`
+- Rollback: Railway → Deployments → deployment של `8db5d7d` → Rollback, או `git revert` ל-4 ה-commits ב-main
+
+### ⚠️ פתוח — לא נפתר: מתג "התראות פוש באפליקציה" (Android + iOS) (נרשם 2026-12-14)
+**סטטוס: לא נפתר, נדחה במכוון — לא חלק מהגרסה הנוכחית (תיקון ה-prompt + sign-out).**
+- **הבעיה**: המתג במסך ההגדרות של One מציג את ההגדרה ברמת החשבון (`users.push_notifications`), **לא** אם התראות מותרות ורשומות **במכשיר הנוכחי**. לכן הוא יכול להראות "פעיל" כשההתראות כבויות בהגדרות הטלפון (נצפה באייפון; קיים גם ב-Android)
+- **רישום אוטומטי מדליק אותו מחדש**: בכל פתיחה/כניסה, `registerPushIfGranted()` → `/push/register` → `registerToken` מגדיר `push_notifications = TRUE` — גם אחרי שהמשתמש/ת כיבו את המתג ב-One (התנהגות קיימת, גם בקוד הישן)
+- **גורמים נוספים שנמצאו**: tokens ישנים ב-staging לא נמחקים (staging לא שולח, אז FCM לא מחזיר שגיאה) ומשאירים את הדגל TRUE; אחרי sign-out מכשיר בלי token לא מדווח denial, אז הדגל לא משתנה; iOS מדווח `granted` כש-"Allow Notifications" פעיל גם אם רק חלק מהתצוגה (Lock Screen/Banners) כבוי
+- **מה צריך בהמשך**: להבהיר את משמעות המתג (העדפה חשבונית מול מצב המכשיר), ולשמור עקביות בין 3 שכבות: (1) העדפת החשבון, (2) הרשאת מערכת ההפעלה בכל מכשיר, (3) רישום token לכל מכשיר. כיוון שהוצע (לא מאושר): שורת מצב-מכשיר במסך ההגדרות + עמודת `push_opted_out` שהמתג קובע ו-`registerToken` מכבד
+- **מה כן נכלל בגרסה הנוכחית**: ה-prompt לפי הרשאת המכשיר (בלי הבהוב), באנר "כבויות במכשיר הזה", סנכרון הרשאה לפי מכשיר, ותיקון sign-out (`0622567`: הסרת token לפני ניקוי session + איפוס listeners)
 
 ### לפני פרודקשן
 - Revoke לטוקן Apple במחיקת חשבון (App Store 5.1.1(v)) — לא קיים; דורש את המפתח כ-env var ב-backend, לא בגיט

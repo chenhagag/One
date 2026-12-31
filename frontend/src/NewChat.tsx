@@ -2003,7 +2003,7 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
                 );
               })()}
 
-              {/* Android web users — Google Play download banner */}
+              {/* Mobile web users — app download banner */}
               {screen === "home" && !isNativeApp() && /android/i.test(navigator.userAgent) && !localStorage.getItem(`gplay_banner_dismissed_${user.id}`) && (
                 <div style={{ padding: "0 24px 12px", maxWidth: 500, margin: "0 auto" }}>
                   <div style={{ background: "#fff", borderRadius: 14, padding: "16px 20px", boxShadow: "0 1px 4px rgba(0,0,0,0.06)", border: "1px solid #e5e7eb", textAlign: "right", position: "relative" }}>
@@ -2021,6 +2021,27 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
                       style={{ display: "inline-block", padding: "10px 24px", fontSize: 14, fontWeight: 600, background: "#1a1a2e", color: "#fff", borderRadius: 10, textDecoration: "none", fontFamily: "inherit" }}
                     >
                       להורדה מ-Google Play
+                    </a>
+                  </div>
+                </div>
+              )}
+              {screen === "home" && !isNativeApp() && /iphone|ipad|ipod/i.test(navigator.userAgent) && !localStorage.getItem(`appstore_banner_dismissed_${user.id}`) && (
+                <div style={{ padding: "0 24px 12px", maxWidth: 500, margin: "0 auto" }}>
+                  <div style={{ background: "#fff", borderRadius: 14, padding: "16px 20px", boxShadow: "0 1px 4px rgba(0,0,0,0.06)", border: "1px solid #e5e7eb", textAlign: "right", position: "relative" }}>
+                    <button onClick={() => { localStorage.setItem(`appstore_banner_dismissed_${user.id}`, "true"); setRecommendations(r => ({ ...r })); }} style={{ position: "absolute", top: 8, left: 8, background: "none", border: "none", fontSize: 18, color: "#ccc", cursor: "pointer", lineHeight: 1 }}>×</button>
+                    <p style={{ fontSize: 14, fontWeight: 600, color: "#1a1a2e", margin: "0 0 6px", lineHeight: 1.7 }}>
+                      One זמינה גם ב-App Store!
+                    </p>
+                    <p style={{ fontSize: 13, color: "#888", margin: "0 0 12px", lineHeight: 1.6 }}>
+                      הורידי את האפליקציה לחוויה טובה יותר וקבלת התראות על התאמות והודעות.
+                    </p>
+                    <a
+                      href="https://apps.apple.com/il/app/one-%D7%94%D7%99%D7%9B%D7%A8%D7%95%D7%99%D7%95%D7%AA-%D7%9C%D7%A0%D7%A9%D7%99%D7%9D/id6831169126"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ display: "inline-block", padding: "10px 24px", fontSize: 14, fontWeight: 600, background: "#1a1a2e", color: "#fff", borderRadius: 10, textDecoration: "none", fontFamily: "inherit" }}
+                    >
+                      להורדה מ-App Store
                     </a>
                   </div>
                 </div>
@@ -3506,6 +3527,17 @@ export default function NewChat({ user, onBack, onNavigate, onUserUpdate, onLogo
                   זמינה גם כאפליקציה
                 </a>
               )}
+              {!isNativeApp() && /iphone|ipad|ipod/i.test(navigator.userAgent) && (
+                <a
+                  href="https://apps.apple.com/il/app/one-%D7%94%D7%99%D7%9B%D7%A8%D7%95%D7%99%D7%95%D7%AA-%D7%9C%D7%A0%D7%A9%D7%99%D7%9D/id6831169126"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, color: "#8b7ba8", textDecoration: "none", opacity: 0.7 }}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="#8b7ba8"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+                  זמינה גם ב-App Store
+                </a>
+              )}
             </div>
           );
         })()}
@@ -3823,6 +3855,23 @@ function SettingsView({ user, onLogout, onShowMatchCardInfo, isWW, hasNativeApp 
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 01-.61-.92V2.734a1 1 0 01.609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-1.252l2.545 1.47a1 1 0 010 1.732l-2.545 1.47-2.532-2.535 2.532-2.137zM5.864 3.455L16.8 9.788l-2.302 2.302-8.634-8.635z" fill="#fff"/></svg>
               Google Play
+            </a>
+          </div>
+        )}
+        {!isNativeApp() && /iphone|ipad|ipod/i.test(navigator.userAgent) && (
+          <div style={{ background: "#fff", borderRadius: 14, padding: "16px 20px", boxShadow: "0 1px 4px rgba(0,0,0,0.04)", marginBottom: 20 }}>
+            <h3 style={titleStyle}>האפליקציה שלנו</h3>
+            <p style={{ fontSize: 13, color: "#6b7280", lineHeight: 1.6, margin: "0 0 12px" }}>
+              הורידי את אפליקציית One מ-App Store לחוויה טובה יותר וקבלת התראות על התאמות והודעות.
+            </p>
+            <a
+              href="https://apps.apple.com/il/app/one-%D7%94%D7%99%D7%9B%D7%A8%D7%95%D7%99%D7%95%D7%AA-%D7%9C%D7%A0%D7%A9%D7%99%D7%9D/id6831169126"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "10px 20px", fontSize: 13, fontWeight: 600, background: "#1a1a2e", color: "#fff", borderRadius: 10, textDecoration: "none", fontFamily: "inherit" }}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+              App Store
             </a>
           </div>
         )}

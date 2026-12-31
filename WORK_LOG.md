@@ -22,7 +22,53 @@
 
 ---
 
-## Latest Session: 2026-12-01/08 (iOS Sync + Gender Fix + Admin UX + Rating Nudges + Stalled Matches)
+### 📌 סטטוס 2026-12-24 (סוף סשן) — App Store: build 4 הוגש ל-review
+- **Push באייפון בפרודקשן עבר מקצה לקצה** (חשבון בדיקה, iPhone פיזי): רישום, מחיקה ב-sign-out, רישום חוזר באותה session, מסירה ברקע + הקשה. Android לא נבדק בסשן הזה (נבדק קודם)
+- **App Store**: builds 1–3 נדחו ב-processing עם **ITMS-90129** (bundle/display name תפוס): display name "One" בשלושתם, `CFBundleName` שונה בכל אחד (App → One → One - forwomen). **build 4** (display name + `CFBundleName` = "One - forwomen") עבר processing והוגש ל-review ב-2026-12-24. מסקנה (לא אושרה ע"י Apple): display name "One" היה הגורם
+- **הצעד הבא**: לחכות לתוצאת ה-review. חזרה ל-"One" מתחת לאייקון — רק דרך Apple Developer Support
+- **שינויי iOS** (כל build ב-commit משלו, תואם בדיוק ל-upload): iPhone בלבד (`TARGETED_DEVICE_FAMILY=1`), `PrivacyInfo.xcprivacy` מינימלי, build 4, display name ו-`CFBundleName` = "One - forwomen"
+- **הצפנה**: בדיקה סטטית — רק crypto של מערכת ההפעלה (hashing + TLS), בלי ספרייה מוטמעת → תומך ב-"None of the algorithms mentioned above". התשובה ניתנה ב-ASC
+- **פתוח (follow-up)**: פערי App Privacy (Device ID לא מוצהר ועוד); ספק ב-Age Assurance; משתני Apple revoke ב-Railway + בדיקה ב-staging; רשימת collected data ב-manifest. פירוט: `Management/Dev Agents/Android/WORKLOG.md`
+- **privacy plugin**: חסם קריאה של חומר backend (`index.ts` סביב `/auth/exchange-code`, `/log-error`, `page_views`). לא לעקוף. לכן תיקון ה-fallback ב-Apple token ובדיקת הקישור של הלוגים למשתמש — לא בוצעו
+- **נפרד**: `AGENTS.md` (untracked, ממתין להחלטה); stash ישן `stash@{0}` (למחוק רק באישור); ענף מקומי `backup/staging-pre-sanitize` (לא לדחוף)
+- _Skydive = פיצ'ר של אפליקציית ChatGPT לדסקטופ, לא כלי של Claude_
+
+## Latest Session: 2026-12-21/29 (Rating Nudges Follow-up + App Store Review Login + Demo Match)
+
+### ✅ תזכורות דירוג ידניות
+- סקירת 21 התאמות ממתינות לדירוג — מיפוי מי קיבלה תזכורת ומתי
+- 6 משתמשות ללא ערוץ תקשורת (channel=none) — לא ניתן לשלוח להן אוטומטית
+- נשלח מייל "המאגר שלנו גדל 🌱" ל-6 משתמשות שלא קיבלו את המייל מ-7/12: סיוון #273, בר זקן #302, רותם אדרי #334, מורן #335, חן #387, Hanny #406
+
+### ✅ App Store Review Login (staging + production)
+- בעיה: Apple reviewers לא מצליחים להתחבר עם Google OAuth (נחסם כחשוד)
+- פתרון: כשמכניסים `oneappreview611@gmail.com` במסך email → מופיע שדה סיסמה במקום OTP
+- Backend: `POST /auth/review-login` — מאמת מייל+סיסמה קבועים, מחזיר JWT
+- Frontend: `AuthScreen.tsx` — זיהוי המייל, מסך password, קריאה ל-endpoint
+- Commits: staging `f03d121`, production `209b026` (cherry-pick)
+
+### ✅ התאמה פיקטיבית לסרטון דמו
+- Match #3901 בין חן #150 ל-Reviewer #311 (status: in_match)
+- כרטיס התאמה פיקטיבי הוכנס עם introSummary, connectionPoints, dateIdea
+- שם user 311 שונה ל-"Reviewer"
+- חסר: Chen מעלה תמונה ל-Reviewer דרך admin
+
+### 🔜 משימה הבאה: דף נחיתה מקצועי
+- דף בית עם מסרים ברורים, לינקים להורדה, צילומי מסך מהאפליקציה
+- דף "איך זה עובד" עם הסבר התהליך
+- דף שאלות נפוצות (FAQ)
+- עיצוב מקצועי ומושך, מותאם למובייל
+- לפתוח סשן חדש עם קריאת CONTEXT של Marketing + Design + Frontend
+- לעבוד על התוכן ביחד עם Chen
+
+### 🔧 פתוח מסשנים קודמים
+- כרטיס בהתאמות קודמות — "ההתאמה שלי" מופיע בסיידבר + תמונה לא ראשית
+- אוטומציה pipeline — pool + matching אוטומטי
+- בדיקת Android לפני פרסום
+
+---
+
+## Session: 2026-12-01/08 (iOS Sync + Gender Fix + Admin UX + Rating Nudges + Stalled Matches)
 
 ### ✅ תיקוני Admin UX (production)
 - **תמונות בהתאמות**: `aspectRatio: "3/4"` + `objectFit: "contain"` — תמונה שלמה במקום חיתוך
@@ -3250,7 +3296,7 @@ Complete overhaul of location filtering:
 
 #### 2. App Icons & Signing Key
 - Generated all Android icon sizes from `appLogo.png` using `@capacitor/assets`
-- Created release keystore: `release.keystore` (alias: `one-release`, password: `oneapp2026`)
+- Created release keystore: `release.keystore` (alias: `one-release`, password: in your password manager, never in the repo)
 - Configured signing in `build.gradle` for release builds
 - Keystore backed up to Dropbox — **do not lose, cannot update app without it**
 

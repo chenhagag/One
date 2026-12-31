@@ -681,7 +681,7 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-    <div translate="no" className="notranslate" style={view === "admin" ? { ...styles.app, maxWidth: "100%" } : view === "new_chat" ? { ...styles.app, maxWidth: "100%", padding: 0 } : styles.app}>
+    <div translate="no" className="notranslate" style={view === "admin" ? { ...styles.app, maxWidth: "100%" } : view === "new_chat" ? { ...styles.app, maxWidth: "100%", padding: 0 } : (view === "landing" || view === "auth") ? { ...styles.app, maxWidth: "100%", padding: 0 } : styles.app}>
       {showHeader && (
         <div style={styles.header}>
           <h1
