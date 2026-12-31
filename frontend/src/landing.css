@@ -160,8 +160,8 @@
 .landing .trail,.landing .demonote{font-size:.9rem;color:var(--muted)}
 .landing .trail a,.landing .trail span{text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
 .landing .sublead{font-size:1.17rem;max-width:48rem;color:var(--muted)}
-.landing .subart{height:190px;max-width:100%;display:grid;place-items:end center;border-radius:120px 120px 12px 12px;overflow:hidden;background:linear-gradient(145deg,#d9c8ed,#f4dfd7)}
-.landing .subart img{height:84%;max-width:100%;object-fit:contain;object-position:bottom;mix-blend-mode:multiply}
+.landing .subart{height:240px;max-width:100%;display:grid;place-items:end center;border-radius:120px 120px 12px 12px;overflow:hidden;background:linear-gradient(145deg,#d9c8ed,#f4dfd7)}
+.landing .subart img{height:90%;max-width:100%;object-fit:contain;object-position:bottom;mix-blend-mode:multiply}
 .landing .reading{display:grid;grid-template-columns:minmax(190px,1fr) 3fr;gap:8%;padding-block:3.8rem 5rem}
 .landing .reading aside{align-self:start;position:sticky;top:100px;background:#eee8f3;border-radius:18px;padding:1.2rem 1.4rem}
 .landing .reading aside p{font-weight:bold;color:var(--accent)}

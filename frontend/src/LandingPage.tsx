@@ -21,7 +21,7 @@ export default function LandingPage({ onContinueToBrowser, entryPoint, onEntryPo
   const [page, setPage] = useState<Page>("home");
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeStep, setActiveStep] = useState<ViewKey>("chat");
-  const [showCardDialog, setShowCardDialog] = useState(false);
+  const [showCardInfo, setShowCardInfo] = useState(false);
   const [formStatus, setFormStatus] = useState("");
 
   const playStoreUrl = "https://play.google.com/store/apps/details?id=io.joinone.app";
@@ -123,7 +123,7 @@ export default function LandingPage({ onContinueToBrowser, entryPoint, onEntryPo
               {([["chat","מתחילות בשיחה","מה מצחיק אותך? איך את אוהבת להעביר ערב עם מישהי? הצ׳אט שואל ומתעניין גם במה שעולה תוך כדי. יש לך מקום לענות במילים שלך, גם כשהתשובה היא ״זה תלוי״."],["insight","מגלות מה עלה מהשיחה","ב״תובנות על עצמי״ את יכולה לקרוא מה One הבינה עלייך, להעמיק בנושאים שמעניינים אותך ולדייק את מה שחשוב לך שניקח בחשבון."],["photo","בודקות גם את המשיכה","כשעולה אפשרות רלוונטית, כל אחת מקבלת תמונה ומסמנת אם היא פתוחה להיכרות. גם הטעם שלך וגם הבחירה שלה מקבלים מקום לפני שמתקדמות."],["card","מקבלות כרטיס התאמה","כשאנחנו מציעות לכן להכיר, שתיכן מקבלות כרטיס אישי שמספר קצת על כל אחת ועל מה שעשוי לחבר ביניכן. משם אפשר לפתוח שיחה משלכן."]] as const).map(([key, title, text]) => (
                 <details key={key} id={`step-${key}`} open={activeStep === key} onClick={(e) => { e.preventDefault(); setActiveStep(key); }}>
                   <summary><span>{title}</span><i /></summary>
-                  {activeStep === key && <p>{text}{key === "card" && <><br /><button className="textbtn" onClick={(e) => { e.stopPropagation(); setShowCardDialog(true); }}>לכרטיס לדוגמה של גל וגאיה</button></>}</p>}
+                  {activeStep === key && <p>{text}{key === "card" && <><br /><button className="textbtn" onClick={(e) => { e.stopPropagation(); setShowCardInfo(true); }}>עוד על כרטיס ההתאמה</button></>}</p>}
                 </details>
               ))}
             </div>
@@ -268,18 +268,22 @@ export default function LandingPage({ onContinueToBrowser, entryPoint, onEntryPo
         <div className="wrap contact-grid">
           <section>
             <h2>שליחת משוב</h2>
-            <form onSubmit={(e) => {
+            <form onSubmit={async (e) => {
               e.preventDefault();
+              setFormStatus("");
               const form = e.target as HTMLFormElement;
               const subject = (form.querySelector("#subject") as HTMLSelectElement).value;
               const message = (form.querySelector("#message") as HTMLTextAreaElement).value;
               const reply = (form.querySelector("#reply") as HTMLInputElement).value;
-              const mailto = `mailto:one-support@googlegroups.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message + (reply ? `\n\nמייל לחזרה: ${reply}` : ""))}`;
-              window.open(mailto, "_self");
-              setFormStatus("הודעתך תישלח דרך תוכנת המייל שלך.");
+              const full = `[landing-${subject}]${reply ? ` (${reply})` : ""} ${message}`;
+              try {
+                const r = await fetch("/api/report-bug", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ report_text: full }) });
+                if (r.ok) { setFormStatus("המשוב התקבל, תודה! נחזור אלייך בהקדם."); form.reset(); }
+                else { setFormStatus("משהו השתבש, אפשר לנסות שוב או לפנות אלינו בוואטסאפ."); }
+              } catch { setFormStatus("שגיאת תקשורת, אפשר לנסות שוב או לפנות אלינו בוואטסאפ."); }
             }}>
               <label htmlFor="subject">על מה תרצי לכתוב?</label>
-              <select id="subject" required><option value="">בחרי נושא</option><option>משוב על חוויית השימוש</option><option>שאלה על ההתאמות</option><option>דיווח על תקלה</option><option>משהו אחר</option></select>
+              <select id="subject" required><option value="">בחרי נושא</option><option value="משוב">משוב על חוויית השימוש</option><option value="שאלה">שאלה על ההתאמות</option><option value="תקלה">דיווח על תקלה</option><option value="אחר">משהו אחר</option></select>
               <label htmlFor="message">ההודעה שלך</label>
               <textarea id="message" required rows={5} maxLength={4000} />
               <label htmlFor="reply">מייל לחזרה <small>(רשות)</small></label>
@@ -290,9 +294,11 @@ export default function LandingPage({ onContinueToBrowser, entryPoint, onEntryPo
           </section>
           <aside className="direct">
             <h2>פנייה ישירה</h2>
-            <p>בחרי איך נוח לך לדבר עם הצוות.</p>
-            <a className="channel" href="https://wa.me/972549037400" target="_blank" rel="noopener noreferrer">פנייה ב-WhatsApp</a>
-            <a className="channel" href="mailto:one-support@googlegroups.com">כתיבה במייל</a>
+            <p>אפשר לדבר איתנו ישירות גם בוואטסאפ</p>
+            <a className="channel" href="https://wa.me/972549037400" target="_blank" rel="noopener noreferrer" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              פנייה ב-WhatsApp
+            </a>
           </aside>
         </div>
       </>
@@ -314,11 +320,10 @@ export default function LandingPage({ onContinueToBrowser, entryPoint, onEntryPo
         <div className="wrap joinbox">
           <h2>הורדת האפליקציה</h2>
           <div className="stores">
-            <div className="disabled">
+            <a href="https://apps.apple.com/il/app/one-%D7%94%D7%99%D7%9B%D7%A8%D7%95%D7%99%D7%95%D7%AA-%D7%9C%D7%A0%D7%A9%D7%99%D7%9D/id6831169126" target="_blank" rel="noopener noreferrer">
               <span>הורדה לאייפון</span>
               <strong>App Store</strong>
-              <span style={{ fontSize: ".75rem", opacity: .7 }}>בקרוב</span>
-            </div>
+            </a>
             <a href={playStoreUrl} target="_blank" rel="noopener noreferrer">
               <span>הורדה לאנדרואיד</span>
               <strong>Google Play</strong>
@@ -347,11 +352,26 @@ export default function LandingPage({ onContinueToBrowser, entryPoint, onEntryPo
       </main>
       <FooterEl />
 
-      {showCardDialog && (
-        <div className="dialog-overlay" onClick={() => setShowCardDialog(false)}>
-          <div className="dialog-box" onClick={(e) => e.stopPropagation()}>
-            <div className="dialogbar"><strong>כרטיס התאמה לדוגמה</strong><button onClick={() => setShowCardDialog(false)}>×</button></div>
-            <img src="/landing/shot7.webp" alt="כרטיס ההתאמה של גל וגאיה" />
+      {showCardInfo && (
+        <div className="dialog-overlay" onClick={() => setShowCardInfo(false)}>
+          <div className="dialog-box" onClick={(e) => e.stopPropagation()} style={{ padding: "0 0 1.5rem", maxWidth: 520 }}>
+            <div className="dialogbar"><strong>כרטיס ההתאמה</strong><button onClick={() => setShowCardInfo(false)}>×</button></div>
+            <div style={{ padding: "0 1.5rem", direction: "rtl", lineHeight: 1.75, color: "var(--ink)" }}>
+              <h3 style={{ fontSize: "1.2rem", margin: "1rem 0 .5rem" }}>מה זה כרטיס התאמה?</h3>
+              <p style={{ color: "var(--muted)" }}>כשאנחנו מוצאות התאמה שנראית לנו משמעותית, שתיכן מקבלות כרטיס אישי שמספר קצת על כל אחת ומסביר מה עשוי לחבר ביניכן. הכרטיס נכתב בשבילכן על ידי הצוות שלנו, לא נוצר אוטומטית.</p>
+
+              <h3 style={{ fontSize: "1.2rem", margin: "1.2rem 0 .5rem" }}>מה הכרטיס כולל?</h3>
+              <p style={{ color: "var(--muted)" }}>היכרות קצרה עם כל אחת מכן, נקודות חיבור שמצאנו ביניכן - למשל שפה משותפת, ערכים דומים, או סגנון תקשורת שמשלים - ורעיון למפגש ראשון.</p>
+
+              <h3 style={{ fontSize: "1.2rem", margin: "1.2rem 0 .5rem" }}>מה הכרטיס לא כולל?</h3>
+              <p style={{ color: "var(--muted)" }}>הכרטיס לא חושף פרטים אינטימיים, היסטוריה של מערכות יחסים קודמות, או דברים שביקשת שלא ישותפו. אנחנו מכבדות את הגבולות שהגדרת.</p>
+
+              <h3 style={{ fontSize: "1.2rem", margin: "1.2rem 0 .5rem" }}>למה צריך לאשר אותו?</h3>
+              <p style={{ color: "var(--muted)" }}>לפני שאנחנו כותבות כרטיס, אנחנו שואלות אם את מסכימה שנשתמש בתוכן מהשיחה כדי להציג אותך למישהי אחרת. את יכולה לאשר, לסרב, או לציין דברים שאת מעדיפה שלא ייכללו.</p>
+
+              <h3 style={{ fontSize: "1.2rem", margin: "1.2rem 0 .5rem" }}>מה אפשר לבקש?</h3>
+              <p style={{ color: "var(--muted)" }}>את יכולה לציין נושאים שאת מעדיפה שלא יופיעו בכרטיס, או דברים שחשוב לך שכן יודגשו. ההגדרות האלה נשמרות ומלוות את כל הכרטיסים שנכתוב עבורך.</p>
+            </div>
           </div>
         </div>
       )}
